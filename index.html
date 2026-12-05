@@ -589,6 +589,14 @@ details.detail-panel{border-radius:14px;border-width:1px}
 
 /* daily tips */
 .row-hidden-tip{opacity:.55}
+.chat-adm-body{display:flex;flex-direction:column;gap:8px;max-height:60vh;overflow:auto}
+.chat-adm-msg{max-width:85%;padding:8px 10px;border-radius:12px;border:1px solid var(--line,#e6dcc8)}
+.chat-adm-msg.a{align-self:flex-start;background:#eaf4f1}
+.chat-adm-msg.b{align-self:flex-end;background:#fff}
+.chat-adm-who{font-weight:900;font-size:12px;margin-bottom:4px}
+.chat-adm-who small{font-weight:600;color:#888;margin-inline-start:6px}
+.chat-adm-txt{font-size:14px;line-height:1.6;word-break:break-word}
+.chat-adm-msg .btn{margin-top:6px}
 /* helper permissions */
 .perm-modal{position:fixed;inset:0;z-index:80;background:rgba(6,47,48,.45);display:none;align-items:flex-end;justify-content:center}
 .perm-modal.show{display:flex}
@@ -796,7 +804,7 @@ body.is-helper .dash-title span{color:#7ee2a8}
 const SUPABASE_URL='https://wcdbtxvyjtsqdhigzdgi.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_qspjh8HScIC9jjjyvnoGVA_06tT1jFl';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
-const tabs=[['jobs','💼','الوظائف'],['pharmacies','🏥','الصيدليات'],['pharmacists','💊','الصيادلة'],['sales','🏪','صيدليات للبيع'],['helpers','🤝','المساعدين'],['moderation','🛡️','الحظر والباسورد'],['otps','🔑','استعادة الباسورد'],['resets','🔄','طلبات استعادة'],['notifications','🔔','الإشعارات'],['contacts','📞','أرقام التواصل'],['tips','💡','معلومة اليوم']];
+const tabs=[['jobs','💼','الوظائف'],['pharmacies','🏥','الصيدليات'],['pharmacists','💊','الصيادلة'],['sales','🏪','صيدليات للبيع'],['helpers','🤝','المساعدين'],['moderation','🛡️','الحظر والباسورد'],['otps','🔑','استعادة الباسورد'],['resets','🔄','طلبات استعادة'],['notifications','🔔','الإشعارات'],['contacts','📞','أرقام التواصل'],['tips','💡','معلومة اليوم'],['chats','💬','المحادثات']];
 const govs={cairo:'القاهرة',giza:'الجيزة',alex:'الإسكندرية',qalyubia:'القليوبية',sharqia:'الشرقية',dakahlia:'الدقهلية',beheira:'البحيرة',kafr:'كفر الشيخ',gharbia:'الغربية',menoufia:'المنوفية',damietta:'دمياط',portsaid:'بورسعيد',ismailia:'الإسماعيلية',suez:'السويس',nsinai:'شمال سيناء',ssinai:'جنوب سيناء',redsea:'البحر الأحمر',matrouh:'مطروح',faiyum:'الفيوم',benisuef:'بني سويف',minya:'المنيا',assiut:'أسيوط',sohag:'سوهاج',qena:'قنا',luxor:'الأقصر',aswan:'أسوان',newvalley:'الوادي الجديد'};
 const state={user:null,manager:null,tab:'jobs',rows:[],loading:false,filterPending:false,filterNoProof:false};
 const $=id=>document.getElementById(id);
@@ -918,6 +926,44 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkPwReq
 /* ===================== 💡 Daily tips (v75) ===================== */
 const TIP_CATS={interaction:'💊 تداخل دوائي',counselling:'🗣️ نصيحة للمريض',dosing:'🔢 جرعات',storage:'❄️ تخزين',safety:'⚠️ تحذير أمان',news:'📰 جديد'};
 function cairoDate(off){const d=new Date(new Date().toLocaleString('en-US',{timeZone:'Africa/Cairo'}));d.setDate(d.getDate()+(off||0));return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+/* ===== Chats (admin only) — reads every conversation via chat_admin_threads() ===== */
+async function loadChatsAdmin(){
+  const r=await sb.rpc('chat_admin_threads');
+  if(r.error){state.chatsErr=friendly(r.error);state.rows=[]}else{state.chatsErr=null;state.rows=r.data||[]}
+  try{const t=await sb.from('chat_messages').select('id',{count:'exact',head:true}).gte('created_at',new Date(Date.now()-864e5).toISOString());state.chats24=t.count||0}catch(e){state.chats24=0}
+  renderRows();
+}
+function chatWho(c){if(!c)return'عضو';return (c.role==='pharmacist'?'د. ':'🏥 ')+esc(c.name||'عضو')+(c.verified?' ✅':'')}
+function renderChatsAdmin(){
+  const q=($('search')?.value||'').trim().toLowerCase();
+  const list=(state.rows||[]).filter(t=>!q||[t.a_card?.name,t.b_card?.name,t.last_body].join(' ').toLowerCase().includes(q));
+  const head=`<div class="helper-note"><b>💬 المحادثات:</b> كل الشات اللي بين الأعضاء على الموقع. ليك إنت بس (المساعدين ما بيشوفوهاش). دوس على أي محادثة عشان تقراها، وتقدر تمسح أي رسالة فيها إساءة.<br>📊 <b>${(state.rows||[]).length}</b> محادثة · <b>${state.chats24||0}</b> رسالة في آخر 24 ساعة</div>`;
+  if(state.chatsErr){$('rows').innerHTML=head+'<div class="empty">'+esc(state.chatsErr)+'</div>';return}
+  if(!list.length){$('rows').innerHTML=head+'<div class="empty">لسه مفيش محادثات.</div>';return}
+  $('rows').innerHTML=head+list.map(t=>`<div class="row"><div class="row-main"><div style="flex:1;min-width:0">
+      <h4 class="title">${chatWho(t.a_card)} ↔ ${chatWho(t.b_card)}</h4>
+      <div class="meta"><span class="chip blue">${t.total} رسالة</span><span class="chip">${ago(t.last_at)}</span></div>
+      <p class="desc" style="margin:6px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc((t.last_body||'').slice(0,140))}</p>
+    </div></div>
+    <details class="detail-panel" ontoggle="if(this.open)loadChatThreadAdmin(this,'${t.a}','${t.b}')"><summary>👁 اقرا المحادثة</summary><div class="detail-body chat-adm-body">جاري التحميل...</div></details></div>`).join('');
+}
+async function loadChatThreadAdmin(el,a,b){
+  const box=el.querySelector('.chat-adm-body');
+  const r=await sb.from('chat_messages').select('*').or(`and(sender_id.eq.${a},receiver_id.eq.${b}),and(sender_id.eq.${b},receiver_id.eq.${a})`).order('created_at',{ascending:true}).limit(500);
+  if(r.error){box.textContent=friendly(r.error);return}
+  const t=(state.rows||[]).find(x=>x.a===a&&x.b===b)||{};
+  const name=id=>id===a?chatWho(t.a_card):chatWho(t.b_card);
+  box.innerHTML=(r.data||[]).map(m=>`<div class="chat-adm-msg ${m.sender_id===a?'a':'b'}" id="cm-${m.id}">
+      <div class="chat-adm-who">${name(m.sender_id)} <small>${new Date(m.created_at).toLocaleString('ar-EG')} ${m.read_at?'✓✓':'✓'}</small></div>
+      <div class="chat-adm-txt">${esc(m.body).replace(/\n/g,'<br>')}</div>
+      <button type="button" class="btn danger small" onclick="deleteChatMsg('${m.id}')">🗑 مسح</button></div>`).join('')||'مفيش رسايل.';
+}
+async function deleteChatMsg(id){
+  if(!confirm('تمسح الرسالة دي نهائيًا؟'))return;
+  const r=await sb.from('chat_messages').delete().eq('id',id);
+  if(r.error){toast(friendly(r.error),'error');return}
+  document.getElementById('cm-'+id)?.remove();toast('اتمسحت');
+}
 async function loadTipsAdmin(){
   let base=[];try{const r=await fetch('https://careerk.net/tips.json?x='+Date.now(),{cache:'no-store'});base=r.ok?await r.json():[]}catch(e){}
   const ov=await sb.from('tip_overrides').select('*');
@@ -977,7 +1023,7 @@ const PERMS=[
   ['contacts','📞','أرقام التواصل','تعديل أرقام التواصل اللي على الموقع'],
   ['tips','💡','معلومة اليوم','تعديل أو إخفاء معلومة اليوم اللي على الرئيسية']
 ];
-const TAB_PERMS={jobs:['jobs'],pharmacies:['verify','members'],pharmacists:['verify','members','delete_accounts'],sales:['sales'],helpers:[],moderation:['moderation'],otps:['otp'],resets:['resets'],notifications:['notify'],contacts:['contacts'],tips:['tips']};
+const TAB_PERMS={jobs:['jobs'],pharmacies:['verify','members'],pharmacists:['verify','members','delete_accounts'],sales:['sales'],helpers:[],moderation:['moderation'],otps:['otp'],resets:['resets'],notifications:['notify'],contacts:['contacts'],tips:['tips'],chats:[]};
 function can(p){return !state.isHelper||(state.perms||[]).includes(p)}
 function canTab(t){if(!state.isHelper)return true;const need=TAB_PERMS[t];return !!need&&need.some(can)}
 const FN_PERMS={verifyPharmacist:'verify',rejectVerification:'verify',askMoreProof:'verify',sendRejectFromModal:'verify',remindUserToUploadProof:'verify',verifyPharmacy:'verify',
@@ -1054,11 +1100,12 @@ async function loadRows(){state.loading=true;$('rows').innerHTML='<div class="lo
   if(state.tab==='resets')r=await sb.from('password_reset_requests').select('*').order('created_at',{ascending:false}).limit(200);
   if(state.tab==='notifications')r=await sb.from('notifications').select('*').order('created_at',{ascending:false}).limit(200);
   if(state.tab==='tips'){await loadTipsAdmin();return}
+  if(state.tab==='chats'){await loadChatsAdmin();return}
   if(state.tab==='contacts')r=await sb.from('contact_numbers').select('*').order('display_order',{ascending:true}).order('created_at',{ascending:true}).limit(50);
   if(r?.error){if(isMissingTable(r.error)){state.rows=[];renderRows();return}throw r.error}state.rows=r?.data||[];renderRows()}catch(err){$('rows').innerHTML='<div class="empty">'+esc(friendly(err))+'</div>'}finally{state.loading=false}}
 function filteredRows(){let rows=state.rows;if(state.tab==='pharmacists'){if(state.filterPending){rows=rows.filter(x=>x.verification_status==='pending'&&x.is_verified!==true)}else if(state.filterNoProof){rows=rows.filter(x=>!x.verification_card_url&&x.is_verified!==true)}}const q=$('search').value.trim().toLowerCase();if(!q)return rows;return rows.filter(x=>JSON.stringify(x).toLowerCase().includes(q))}
 function renderRows(){renderRowsCore();pruneForHelper($('rows'));if(state.tab==='helpers')loadHelperActivity()}
-function renderRowsCore(){const rows=filteredRows();const pFilterBtn=$('pendingFilterBtn');const npFilterBtn=$('noProofFilterBtn');if(pFilterBtn){pFilterBtn.classList.toggle('hide',state.tab!=='pharmacists');pFilterBtn.classList.toggle('is-active',state.filterPending===true)}if(npFilterBtn){npFilterBtn.classList.toggle('hide',state.tab!=='pharmacists');npFilterBtn.classList.toggle('is-active',state.filterNoProof===true)}if(state.tab==='helpers'){renderHelpers(rows);return}if(state.tab==='moderation'){renderModeration(rows);return}if(state.tab==='otps'){renderOtps(rows);return}if(state.tab==='resets'){renderResets(rows);return}if(state.tab==='notifications'){renderNotifications(rows);return}if(state.tab==='contacts'){renderContacts(rows);return}if(state.tab==='tips'){renderTipsAdmin();return}if(!rows.length){let msg='لا توجد بيانات';if(state.filterPending)msg='مفيش طلبات توثيق معلقة حاليًا 🎉';else if(state.filterNoProof)msg='مفيش حسابات قديمة بدون إثبات 🎉';$('rows').innerHTML='<div class="empty">'+msg+'</div>';return}let html='';if(state.tab==='jobs')html=rows.map(jobRow).join('');if(state.tab==='pharmacies')html=rows.map(pharmacyRow).join('');if(state.tab==='pharmacists')html=rows.map(pharmacistRow).join('');if(state.tab==='sales')html=rows.map(saleRow).join('');$('rows').innerHTML=html}
+function renderRowsCore(){const rows=filteredRows();const pFilterBtn=$('pendingFilterBtn');const npFilterBtn=$('noProofFilterBtn');if(pFilterBtn){pFilterBtn.classList.toggle('hide',state.tab!=='pharmacists');pFilterBtn.classList.toggle('is-active',state.filterPending===true)}if(npFilterBtn){npFilterBtn.classList.toggle('hide',state.tab!=='pharmacists');npFilterBtn.classList.toggle('is-active',state.filterNoProof===true)}if(state.tab==='helpers'){renderHelpers(rows);return}if(state.tab==='moderation'){renderModeration(rows);return}if(state.tab==='otps'){renderOtps(rows);return}if(state.tab==='resets'){renderResets(rows);return}if(state.tab==='notifications'){renderNotifications(rows);return}if(state.tab==='contacts'){renderContacts(rows);return}if(state.tab==='tips'){renderTipsAdmin();return}if(state.tab==='chats'){renderChatsAdmin();return}if(!rows.length){let msg='لا توجد بيانات';if(state.filterPending)msg='مفيش طلبات توثيق معلقة حاليًا 🎉';else if(state.filterNoProof)msg='مفيش حسابات قديمة بدون إثبات 🎉';$('rows').innerHTML='<div class="empty">'+msg+'</div>';return}let html='';if(state.tab==='jobs')html=rows.map(jobRow).join('');if(state.tab==='pharmacies')html=rows.map(pharmacyRow).join('');if(state.tab==='pharmacists')html=rows.map(pharmacistRow).join('');if(state.tab==='sales')html=rows.map(saleRow).join('');$('rows').innerHTML=html}
 function jobRow(x){return '<div class="row"><div class="row-main"><div><h4 class="title">'+esc(x.title)+'</h4><div class="meta"><span class="chip blue">'+esc(x.pharmacies?.name||'صيدلية')+'</span><span class="chip">'+g(x.governorate)+(x.city?' · '+esc(x.city):'')+'</span><span class="chip '+(x.is_active?'green':'red')+'">'+(x.is_active?'نشط':'متوقف')+'</span><span class="chip">👁 '+(x.view_count||0)+'</span><span class="chip">'+ago(x.created_at)+'</span></div></div><div class="actions"><button class="btn small '+(x.is_active?'danger':'ok')+'" onclick="toggleJob(event,\''+x.id+'\','+(!x.is_active)+')">'+(x.is_active?'إيقاف':'تشغيل')+'</button><button class="btn small" onclick="openItem(\'job\',\''+x.id+'\')">عرض</button><button class="btn small danger" onclick="deleteRow(event,\'jobs\',\''+x.id+'\')">حذف</button></div></div>'+(x.description?'<p class="desc">'+esc(x.description)+'</p>':'')+'</div>'}
 function pharmacyDetailPanel(x){
   return `<details class="detail-panel"><summary>👁 كل تفاصيل الصيدلية</summary>
