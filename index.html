@@ -1256,7 +1256,7 @@ function pharmacistRow(x){
             <span class="chip">${g(x.governorate)}${x.city?' · '+esc(x.city):''}</span>
             <span class="chip blue">${esc(x.whatsapp||'بدون واتساب')}</span>
             <span class="chip">${x.years_experience||0} سنة خبرة</span>
-            <span class="chip ${x.looking_for_work?'green':'red'}">${x.looking_for_work?'ظاهر في البحث':'مخفي'}</span>
+            ${(()=>{const av=[x.looking_for_work&&'شغل',x.available_manager_registration&&'مدير مسؤول',x.available_owner_registration&&'ملكية',x.available_for_training&&'تدريب'].filter(Boolean);return av.length?`<span class="chip green">ظاهر في البحث · ${av.join('، ')}</span>`:'<span class="chip">مش مفعّل «متاح» — مش في البحث</span>'})()}
             ${verifyStatusChip(x)}
             ${x.is_helper?`<span class="chip helper-chip">🤝 مساعد${x.helper_note?' · '+esc(x.helper_note):''}</span>`:''}
             ${x.avatar_url?'<span class="chip photo-chip">📷 أفتار (شخصية)</span>':''}
