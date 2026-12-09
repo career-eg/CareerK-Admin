@@ -732,6 +732,34 @@ html,body{overflow-x:hidden}
 .ov-act-f{display:flex;justify-content:space-between;align-items:center;margin-top:6px;font:700 11.5px Tajawal,sans-serif;color:#a8a29e}
 .ov-act-f a{color:#e8590c;font-weight:900;text-decoration:none}
 @media(max-width:820px){.ov-grid{grid-template-columns:1fr 1fr;gap:8px}.ov-card{padding:10px 12px;border-radius:16px}.ov-card .ov-ic{width:30px;height:30px;font-size:16px;margin-bottom:2px;border-radius:10px}.ov-card b{font-size:21px}.ov-card small{font-size:12px}.ov-card em{font-size:11px}}
+
+#pendingFilterBtn,#noProofFilterBtn{display:none!important}
+.ph-filters{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 10px;margin-bottom:2px}
+.ph-filters::-webkit-scrollbar{display:none}
+.ph-filters button{flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:99px;padding:7px 12px;font:800 12.5px Tajawal,sans-serif;color:#44403c;cursor:pointer;white-space:nowrap}
+.ph-filters button b{display:inline-block;min-width:18px;margin-inline-start:4px;padding:0 6px;border-radius:99px;background:#f3efe8;font:900 11px Nunito,Tajawal,sans-serif;color:#57534e}
+.ph-filters button.on{background:#062F30;border-color:#062F30;color:#fff}
+.ph-filters button.on b{background:rgba(255,255,255,.18);color:#fff}
+.ph-row{gap:10px}
+.ph-top{display:flex;gap:12px;align-items:flex-start}
+.ph-top .admin-avatar{width:48px;height:48px;flex:0 0 48px;border-radius:14px;font-size:16px}
+.ph-id{flex:1;min-width:0}
+.ph-name{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ph-name .title{margin:0}
+.ph-st{font:900 11.5px Tajawal,sans-serif;border-radius:99px;padding:3px 9px;white-space:nowrap}
+.ph-st.ok{background:#e6f6ec;color:#15803d}.ph-st.pend{background:#fff1e3;color:#c2410c}.ph-st.bad{background:#fde8e8;color:#b42318}.ph-st.warn{background:#fff7d6;color:#a16207}.ph-st.mute{background:#f1f1ef;color:#78716c}.ph-st.help{background:#eef2ff;color:#4338ca}
+.ph-sub{font:700 12.5px Tajawal,sans-serif;color:#78716c;margin-top:3px}
+.ph-wa{font-family:Nunito,Tajawal,sans-serif;text-align:right}
+.ph-tags{display:flex;flex-wrap:wrap;gap:5px}
+.ph-tag{font:800 11.5px Tajawal,sans-serif;background:#f6f3ee;color:#78716c;border-radius:8px;padding:3px 8px}
+.ph-tag.on{background:#eef6f4;color:#0f5550}.ph-tag.ok{background:#e6f6ec;color:#15803d}
+.ph-acts{align-items:center}
+.ph-more{position:relative;display:inline-block}
+.ph-more>summary{list-style:none;cursor:pointer}
+.ph-more>summary::-webkit-details-marker{display:none}
+.ph-menu{position:absolute;z-index:30;top:calc(100% + 6px);inset-inline-end:0;min-width:210px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 34px rgba(30,26,36,.16);padding:6px;display:flex;flex-direction:column;gap:4px}
+.ph-menu .btn{width:100%;justify-content:flex-start;text-align:start}
+@media(max-width:820px){.ph-menu{inset-inline-end:auto;inset-inline-start:0}}
 </style>
 
 <link rel="manifest" href="./manifest.json?v=62">
@@ -1268,8 +1296,8 @@ async function loadHelperActivity(){
 async function loadAll(){await Promise.all([loadStats(),loadRows(),checkPwRequests(true)])}
 async function safeCount(table,filter){try{let q=sb.from(table).select('id',{count:'exact',head:true});if(filter)q=filter(q);const r=await q;return r.error?0:(r.count??0)}catch(e){return 0}}
 async function loadStats(){const [j,p,s,l,pv,np]=await Promise.all([safeCount('jobs'),safeCount('pharmacies'),safeCount('pharmacists'),safeCount('pharmacy_sales'),safeCount('pharmacists',q=>q.eq('verification_status','pending').eq('is_verified',false)),safeCount('pharmacists',q=>q.is('verification_card_url',null).eq('is_verified',false))]);$('sJobs').textContent=j;$('sPharmacies').textContent=p;$('sPharmacists').textContent=s;$('sSales').textContent=l;$('sPending').textContent=pv;$('sNoProof').textContent=np;document.querySelector('.dash-alert.pend')?.classList.toggle('zero',!pv);document.querySelector('.dash-alert.nop')?.classList.toggle('zero',!np)}
-function jumpToPendingVerifications(){setTab('pharmacists');state.filterPending=true;state.filterNoProof=false;renderRows()}
-function jumpToNoProof(){setTab('pharmacists');state.filterNoProof=true;state.filterPending=false;renderRows()}
+function jumpToPendingVerifications(){state.pFilter='pending';setTab('pharmacists')}
+function jumpToNoProof(){state.pFilter='noproof';setTab('pharmacists')}
 function togglePendingFilter(){state.filterPending=!state.filterPending;if(state.filterPending)state.filterNoProof=false;renderRows()}
 function toggleNoProofFilter(){state.filterNoProof=!state.filterNoProof;if(state.filterNoProof)state.filterPending=false;renderRows()}
 async function loadRows(){state.loading=true;$('rows').innerHTML='<div class="loader"><span class="spinner"></span>جاري التحميل...</div>';try{let r;
@@ -1295,9 +1323,9 @@ async function loadRows(){state.loading=true;$('rows').innerHTML='<div class="lo
   if(['comments','reports','swaps','relief'].includes(state.tab)){await loadExtraAdmin(state.tab);return}
   if(state.tab==='contacts')r=await sb.from('contact_numbers').select('*').order('display_order',{ascending:true}).order('created_at',{ascending:true}).limit(50);
   if(r?.error){if(isMissingTable(r.error)){state.rows=[];renderRows();return}throw r.error}state.rows=r?.data||[];renderRows()}catch(err){$('rows').innerHTML='<div class="empty">'+esc(friendly(err))+'</div>'}finally{state.loading=false}}
-function filteredRows(){let rows=state.rows;if(state.tab==='pharmacists'){if(state.filterPending){rows=rows.filter(x=>x.verification_status==='pending'&&x.is_verified!==true)}else if(state.filterNoProof){rows=rows.filter(x=>!x.verification_card_url&&x.is_verified!==true)}}const q=$('search').value.trim().toLowerCase();if(!q)return rows;return rows.filter(x=>JSON.stringify(x).toLowerCase().includes(q))}
+function filteredRows(){let rows=state.rows;if(state.tab==='pharmacists'&&state.pFilter&&state.pFilter!=='all'){rows=rows.filter(x=>phMatch(x,state.pFilter))}if(state.tab==='pharmacists'){if(state.filterPending){rows=rows.filter(x=>x.verification_status==='pending'&&x.is_verified!==true)}else if(state.filterNoProof){rows=rows.filter(x=>!x.verification_card_url&&x.is_verified!==true)}}const q=$('search').value.trim().toLowerCase();if(!q)return rows;return rows.filter(x=>JSON.stringify(x).toLowerCase().includes(q))}
 function renderRows(){renderRowsCore();pruneForHelper($('rows'));if(state.tab==='helpers')loadHelperActivity()}
-function renderRowsCore(){const rows=filteredRows();const pFilterBtn=$('pendingFilterBtn');const npFilterBtn=$('noProofFilterBtn');if(pFilterBtn){pFilterBtn.classList.toggle('hide',state.tab!=='pharmacists');pFilterBtn.classList.toggle('is-active',state.filterPending===true)}if(npFilterBtn){npFilterBtn.classList.toggle('hide',state.tab!=='pharmacists');npFilterBtn.classList.toggle('is-active',state.filterNoProof===true)}if(state.tab==='helpers'){renderHelpers(rows);return}if(state.tab==='moderation'){renderModeration(rows);return}if(state.tab==='otps'){renderOtps(rows);return}if(state.tab==='resets'){renderResets(rows);return}if(state.tab==='notifications'){renderNotifications(rows);return}if(state.tab==='contacts'){renderContacts(rows);return}if(state.tab==='tips'){renderTipsAdmin();return}if(state.tab==='chats'){renderChatsAdmin();return}if(state.tab==='overview'){renderOverview();return}if(state.tab==='community'){renderCommunityAdmin();return}if(state.tab==='blocks'){renderBlocksAdmin();return}if(['comments','reports','swaps','relief'].includes(state.tab)){renderExtraAdmin();return}if(!rows.length){let msg='لا توجد بيانات';if(state.filterPending)msg='مفيش طلبات توثيق معلقة حاليًا 🎉';else if(state.filterNoProof)msg='مفيش حسابات قديمة بدون إثبات 🎉';$('rows').innerHTML='<div class="empty">'+msg+'</div>';return}let html='';if(state.tab==='jobs')html=rows.map(jobRow).join('');if(state.tab==='pharmacies')html=rows.map(pharmacyRow).join('');if(state.tab==='pharmacists')html=rows.map(pharmacistRow).join('');if(state.tab==='sales')html=rows.map(saleRow).join('');$('rows').innerHTML=html;panelCount(rows.length)}
+function renderRowsCore(){const rows=filteredRows();const pFilterBtn=$('pendingFilterBtn');const npFilterBtn=$('noProofFilterBtn');if(pFilterBtn){pFilterBtn.classList.toggle('hide',state.tab!=='pharmacists');pFilterBtn.classList.toggle('is-active',state.filterPending===true)}if(npFilterBtn){npFilterBtn.classList.toggle('hide',state.tab!=='pharmacists');npFilterBtn.classList.toggle('is-active',state.filterNoProof===true)}if(state.tab==='helpers'){renderHelpers(rows);return}if(state.tab==='moderation'){renderModeration(rows);return}if(state.tab==='otps'){renderOtps(rows);return}if(state.tab==='resets'){renderResets(rows);return}if(state.tab==='notifications'){renderNotifications(rows);return}if(state.tab==='contacts'){renderContacts(rows);return}if(state.tab==='tips'){renderTipsAdmin();return}if(state.tab==='chats'){renderChatsAdmin();return}if(state.tab==='overview'){renderOverview();return}if(state.tab==='community'){renderCommunityAdmin();return}if(state.tab==='blocks'){renderBlocksAdmin();return}if(['comments','reports','swaps','relief'].includes(state.tab)){renderExtraAdmin();return}if(!rows.length&&state.tab==='pharmacists'){$('rows').innerHTML=phFilterBar()+'<div class="empty">مفيش حد هنا 🎉</div>';panelCount(0);return}if(!rows.length){let msg='لا توجد بيانات';if(state.filterPending)msg='مفيش طلبات توثيق معلقة حاليًا 🎉';else if(state.filterNoProof)msg='مفيش حسابات قديمة بدون إثبات 🎉';$('rows').innerHTML='<div class="empty">'+msg+'</div>';return}let html='';if(state.tab==='jobs')html=rows.map(jobRow).join('');if(state.tab==='pharmacies')html=rows.map(pharmacyRow).join('');if(state.tab==='pharmacists')html=rows.map(pharmacistRow).join('');if(state.tab==='pharmacists'){$('rows').innerHTML=phFilterBar()+(html||'<div class="empty">مفيش حد هنا 🎉</div>');panelCount(rows.length);return}if(state.tab==='sales')html=rows.map(saleRow).join('');$('rows').innerHTML=html;panelCount(rows.length)}
 function panelCount(n){const pt=$('panelTitle');if(!pt)return;let c=pt.querySelector('.panel-count');if(!c){c=document.createElement('span');c.className='panel-count';pt.appendChild(c)}c.textContent=n}
 function jobRow(x){return '<div class="row"><div class="row-main"><div><h4 class="title">'+esc(x.title)+'</h4><div class="meta"><span class="chip blue">'+esc(x.pharmacies?.name||'صيدلية')+'</span><span class="chip">'+g(x.governorate)+(x.city?' · '+esc(x.city):'')+'</span><span class="chip '+(x.is_active?'green':'red')+'">'+(x.is_active?'نشط':'متوقف')+'</span><span class="chip">👁 '+(x.view_count||0)+'</span><span class="chip">'+ago(x.created_at)+'</span></div></div><div class="actions"><button class="btn small '+(x.is_active?'danger':'ok')+'" onclick="toggleJob(event,\''+x.id+'\','+(!x.is_active)+')">'+(x.is_active?'إيقاف':'تشغيل')+'</button><button class="btn small" onclick="openItem(\'job\',\''+x.id+'\')">عرض</button><button class="btn small danger" onclick="deleteRow(event,\'jobs\',\''+x.id+'\')">حذف</button></div></div>'+(x.description?'<p class="desc">'+esc(x.description)+'</p>':'')+'</div>'}
 function pharmacyDetailPanel(x){
@@ -1386,48 +1414,73 @@ function pharmacistDetailPanel(x){
   </div></details>`;
 }
 
+function phStatus(x){
+  if(x.is_verified===true)return ['ok','✅ موثق'];
+  if(x.verification_status==='pending')return ['pend','⏳ مستني التوثيق'];
+  if(x.verification_status==='rejected')return ['bad','❌ اترفض'];
+  if(!x.verification_card_url)return ['warn','⚠️ من غير إثبات'];
+  return ['mute','غير موثق'];
+}
 function pharmacistRow(x){
   const verType=verificationTypeFromUrl(x.verification_card_url);
-  const hasVerCard = !!x.verification_card_url;
-  return `<div class="row${x.verification_status==='pending'&&x.is_verified!==true?' row-pending':''}">
-    <div class="row-main">
-      <div class="admin-person">
-        ${adminAvatar(x.full_name, x.avatar_url)}
-        <div>
-          <h4 class="title">${esc(x.full_name)}</h4>
-          <div class="meta">
-            <span class="chip">${g(x.governorate)}${x.city?' · '+esc(x.city):''}</span>
-            <span class="chip blue">${esc(x.whatsapp||'بدون واتساب')}</span>
-            <span class="chip">${x.years_experience||0} سنة خبرة</span>
-            ${(()=>{const av=[x.looking_for_work&&'شغل',x.available_manager_registration&&'مدير مسؤول',x.available_owner_registration&&'ملكية',x.available_for_training&&'تدريب'].filter(Boolean);return av.length?`<span class="chip green">ظاهر في البحث · ${av.join('، ')}</span>`:'<span class="chip">مش مفعّل «متاح» — مش في البحث</span>'})()}
-            ${verifyStatusChip(x)}
-            ${x.is_helper?`<span class="chip helper-chip">🤝 مساعد${x.helper_note?' · '+esc(x.helper_note):''}</span>`:''}
-            ${x.avatar_url?'<span class="chip photo-chip">📷 أفتار (شخصية)</span>':''}
-            ${hasVerCard
-              ? `<span class="chip green">🪪 إثبات مرفوع${verType?' · '+verType.label:''}</span>`
-              : (x.is_verified!==true ? '<span class="chip rejected">⚠️ لم يرفع صورة إثبات</span>' : '')}
-          </div>
-        </div>
+  const hasVerCard=!!x.verification_card_url;
+  const [st,stLbl]=phStatus(x);
+  const av=[x.looking_for_work&&'💼 شغل',x.available_manager_registration&&'🪪 مدير',x.available_owner_registration&&'🏥 ملكية',x.available_for_training&&'🎓 تدريب'].filter(Boolean);
+  const pending=x.verification_status==='pending'&&x.is_verified!==true;
+  return `<div class="row ph-row ${pending?'row-pending':''}">
+    <div class="ph-top">
+      ${adminAvatar(x.full_name, x.avatar_url)}
+      <div class="ph-id">
+        <div class="ph-name"><h4 class="title">${esc(x.full_name)}</h4><span class="ph-st ${st}">${stLbl}</span>${x.is_helper?`<span class="ph-st help">🤝 مساعد${x.helper_note?' · '+esc(x.helper_note):''}</span>`:''}</div>
+        <div class="ph-sub">📍 ${g(x.governorate)}${x.city?' · '+esc(x.city):''} · ${x.years_experience>0?x.years_experience+' سنين خبرة':'حديث التخرج'} · سجّل ${ago(x.created_at)}</div>
+        <div class="ph-sub ph-wa" dir="ltr">${esc(x.whatsapp||'—')}</div>
       </div>
-      <div class="actions">
-        <button class="btn small ${x.looking_for_work?'danger':'ok'}" onclick="togglePharmacist(event,'${x.id}',${!x.looking_for_work})">${x.looking_for_work?'إخفاء':'إظهار'}</button>
-        ${hasVerCard
-          ? `<a class="btn small primary" target="_blank" href="${esc(x.verification_card_url)}">🪪 عرض صورة الإثبات</a>`
-          : (x.is_verified!==true ? `<button class="btn small danger" onclick="remindUserToUploadProof(event,'${x.user_id||''}','${esc(x.full_name)}')">📣 ذكّره يرفع الإثبات</button>` : '')}
-        <button class="btn small ${x.is_verified?'danger':'ok'}" onclick="verifyPharmacist(event,'${x.id}',${!x.is_verified},'${x.user_id||''}')">${x.is_verified?'إلغاء التوثيق':'✅ توثيق'}</button>
-        ${x.verification_status==='pending'&&!x.is_verified?`<button class="btn small danger" onclick="rejectVerification(event,'${x.id}','${x.user_id||''}')">❌ رفض التوثيق</button>`:''}
-        ${!x.is_verified&&hasVerCard?`<button class="btn small" style="background:#eef4ff;border-color:#b9cdf5;color:#1d4fa3" onclick="askMoreProof(event,'${x.id}','${x.user_id||''}')">📩 اطلب إثبات المهنة</button>`:''}
+    </div>
+    <div class="ph-tags">
+      ${av.length?av.map(t=>`<span class="ph-tag on">${t}</span>`).join(''):'<span class="ph-tag">🔕 مش ظاهر في البحث</span>'}
+      ${hasVerCard?`<span class="ph-tag ok">🪪 ${verType?esc(verType.label):'إثبات مرفوع'}</span>`:''}
+      ${x.avatar_url?'<span class="ph-tag">📷 صورة شخصية</span>':''}
+      ${x.cv_visible?'<span class="ph-tag">📄 CV</span>':''}
+    </div>
+    <div class="actions ph-acts">
+      ${!x.is_verified?`<button class="btn small ok" onclick="verifyPharmacist(event,'${x.id}',true,'${x.user_id||''}')">✅ توثيق</button>`:''}
+      ${pending?`<button class="btn small danger" onclick="rejectVerification(event,'${x.id}','${x.user_id||''}')">❌ رفض</button>`:''}
+      ${hasVerCard?`<a class="btn small primary" target="_blank" href="${esc(x.verification_card_url)}">🪪 الإثبات</a>`:''}
+      <a class="btn small" target="_blank" href="${waLink(x.whatsapp, null, x.full_name)}">💬 واتساب</a>
+      <a class="btn small" target="_blank" href="https://careerk.net/#pharmacist-${esc(x.id)}">👤 البروفايل</a>
+      <details class="ph-more"><summary class="btn small">⋯ المزيد</summary><div class="ph-menu">
+        <button class="btn small" onclick="togglePharmacist(event,'${x.id}',${!x.looking_for_work})">${x.looking_for_work?'🙈 إخفاء من البحث':'👁 إظهار في البحث'}</button>
+        ${x.is_verified?`<button class="btn small danger" onclick="verifyPharmacist(event,'${x.id}',false,'${x.user_id||''}')">إلغاء التوثيق</button>`:''}
+        ${!x.is_verified&&hasVerCard?`<button class="btn small" onclick="askMoreProof(event,'${x.id}','${x.user_id||''}')">📩 اطلب إثبات المهنة</button>`:''}
+        ${!hasVerCard&&x.is_verified!==true?`<button class="btn small" onclick="remindUserToUploadProof(event,'${x.user_id||''}','${esc(x.full_name)}')">📣 ذكّره يرفع الإثبات</button>`:''}
         <button class="btn small" onclick="toggleHelper(event,'${x.id}',${!x.is_helper},'${esc(x.full_name)}')">${x.is_helper?'❌ إزالة كمساعد':'🤝 اجعله مساعد'}</button>
-        ${x.avatar_url?`<button class="btn small" onclick="clearPhoto(event,'pharmacists','${x.id}')">حذف الأفتار</button>`:''}
-        <a class="btn small" target="_blank" href="${waLink(x.whatsapp, null, x.full_name)}">💬 واتساب</a>
-        ${x.cv_link?'<a class="btn small" target="_blank" href="'+esc(x.cv_link)+'">CV</a>':''}
-        <button class="btn small danger" onclick="deleteAccount(event,'${x.user_id||''}')">حذف نهائي</button><button class="btn small danger" onclick="deleteAccountAndBlock(event,'${x.user_id||''}')">حذف وحظر</button>
-      </div>
+        ${x.avatar_url?`<button class="btn small" onclick="clearPhoto(event,'pharmacists','${x.id}')">🖼 حذف الصورة</button>`:''}
+        ${x.cv_link?'<a class="btn small" target="_blank" href="'+esc(x.cv_link)+'">📄 CV</a>':''}
+        <button class="btn small danger" onclick="deleteAccount(event,'${x.user_id||''}')">🗑 حذف نهائي</button>
+        <button class="btn small danger" onclick="deleteAccountAndBlock(event,'${x.user_id||''}')">⛔ حذف وحظر</button>
+      </div></details>
     </div>
     ${x.bio?'<p class="desc">'+esc(x.bio)+'</p>':''}
     ${pharmacistDetailPanel(x)}
   </div>`
 }
+const PH_FILTERS=[['all','الكل'],['pending','⏳ مستنيين'],['verified','✅ موثقين'],['unverified','غير موثقين'],['noproof','⚠️ من غير إثبات'],['available','💼 متاحين'],['new','🆕 الأسبوع ده']];
+function phFilterBar(){
+  const all=state.rows||[];const c={all:all.length};
+  PH_FILTERS.forEach(([k])=>{if(k!=='all')c[k]=all.filter(x=>phMatch(x,k)).length});
+  const cur=state.pFilter||'all';
+  return `<div class="ph-filters">${PH_FILTERS.map(([k,l])=>`<button type="button" class="${cur===k?'on':''}" onclick="setPFilter('${k}')">${l} <b>${c[k]}</b></button>`).join('')}</div>`;
+}
+function phMatch(x,k){
+  if(k==='pending')return x.verification_status==='pending'&&x.is_verified!==true;
+  if(k==='verified')return x.is_verified===true;
+  if(k==='unverified')return x.is_verified!==true;
+  if(k==='noproof')return !x.verification_card_url&&x.is_verified!==true;
+  if(k==='available')return !!(x.looking_for_work||x.available_manager_registration||x.available_owner_registration||x.available_for_training);
+  if(k==='new')return x.created_at&&(Date.now()-new Date(x.created_at))<7*864e5;
+  return true;
+}
+function setPFilter(k){state.pFilter=k;state.filterPending=false;state.filterNoProof=false;renderRows()}
 function saleRow(x){return '<div class="row"><div class="row-main"><div><h4 class="title">'+esc(x.title)+'</h4><div class="meta"><span class="chip blue">'+esc(x.pharmacies?.name||'صيدلية')+'</span><span class="chip">'+g(x.governorate)+(x.city?' · '+esc(x.city):'')+'</span><span class="chip">'+money(x.asking_price)+'</span><span class="chip '+(x.is_active?'green':'red')+'">'+(x.is_active?'نشط':'متوقف')+'</span></div></div><div class="actions"><button class="btn small '+(x.is_active?'danger':'ok')+'" onclick="toggleSale(event,\''+x.id+'\','+(!x.is_active)+')">'+(x.is_active?'إيقاف':'تشغيل')+'</button><button class="btn small" onclick="openItem(\'sale\',\''+x.id+'\')">عرض</button><button class="btn small danger" onclick="deleteRow(event,\'pharmacy_sales\',\''+x.id+'\')">حذف</button></div></div>'+(x.description?'<p class="desc">'+esc(x.description)+'</p>':'')+'</div>'}
 
 // ============ HELPERS TAB — community members marked as team helpers ============
