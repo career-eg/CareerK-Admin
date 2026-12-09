@@ -677,6 +677,37 @@ body.is-helper .dash-title span{color:#7ee2a8}
   .dash-stats span{font-size:10.5px}
   .actions{grid-template-columns:repeat(2,1fr)}
 }
+
+/* ===== v2 professional polish ===== */
+.dash-alert.pend.zero{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);box-shadow:none}
+.dash-alert.pend.zero b{color:#7ee2a8}
+.dash-alert.nop.zero b{color:#7ee2a8}
+.dash-alert.zero small{opacity:.75}
+.dash-stats button{border:1px solid rgba(255,255,255,.1);transition:background .15s}
+.dash-stats button:hover{background:rgba(255,255,255,.14)}
+.side-group{font:900 11px Tajawal,sans-serif;color:#9a8f80;letter-spacing:.3px;padding:12px 12px 4px;text-transform:none}
+.side-group:first-child{padding-top:4px}
+.panel-count{display:inline-grid;place-items:center;min-width:26px;height:24px;padding:0 8px;margin-inline-start:8px;border-radius:99px;background:#eef4f3;color:#0d4a47;font:900 12px Nunito,Tajawal,sans-serif;vertical-align:middle}
+.row:hover{border-color:#d8cfc0;box-shadow:0 6px 18px rgba(30,26,36,.06)}
+.row .title{font-size:15px;font-weight:900;color:#062F30}
+@media(max-width:820px){
+  .dash-hero{padding:16px 14px 14px;border-radius:22px}
+  .dash-title{font-size:21px}
+  .dash-hello{font-size:12.5px}
+  .dash-alerts{display:flex;overflow-x:auto;gap:8px;margin:12px -14px 0;padding:0 14px 2px;scroll-snap-type:x mandatory;scrollbar-width:none}
+  .dash-alerts::-webkit-scrollbar{display:none}
+  .dash-alert{flex:0 0 72%;max-width:250px;scroll-snap-align:start;padding:10px 11px;border-radius:16px}
+  .dash-alert i{width:34px;height:34px;font-size:17px}
+  .dash-alert b{font-size:20px}
+  .dash-alert small{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dash-stats{gap:6px;margin-top:10px}
+  .dash-stats button{padding:8px 2px;border-radius:14px}
+  .dash-stats b{font-size:18px}
+  .dash-stats span{font-size:11px}
+  .actions{display:flex;flex-wrap:wrap;gap:6px}
+  .actions .btn,.actions .btn.small{flex:0 0 auto;min-height:32px;padding:6px 12px;font-size:12px;white-space:nowrap}
+  .actions>.no-verify-hint,.actions>.verify-link{flex:1 1 100%}
+}
 </style>
 
 <link rel="manifest" href="./manifest.json?v=62">
@@ -843,7 +874,8 @@ const NAV_MAIN=['pharmacists','jobs','pharmacies','notifications'];
 const NAV_SHORT={tips:'المعلومة',pharmacists:'الصيادلة',jobs:'الوظائف',pharmacies:'الصيدليات',notifications:'الإشعارات',sales:'للبيع',helpers:'المساعدين',moderation:'الحظر',otps:'الأكواد',resets:'الطلبات',contacts:'الأرقام'};
 function tabBadge(k){const n=(state.badges||{})[k]||0;return n?'<i class="tab-badge">'+n+'</i>':''}
 function visibleTabs(){return tabs.filter(t=>canTab(t[0]))}
-function renderTabs(){const html=visibleTabs().map(t=>'<button class="tab '+(state.tab===t[0]?'active':'')+'" onclick="setTab(\''+t[0]+'\')"><span>'+t[1]+'</span><b>'+t[2]+'</b>'+tabBadge(t[0])+'</button>').join('');$('sideTabs').innerHTML=html;
+const SIDE_GROUPS={jobs:'📋 المحتوى',helpers:'🛡️ الأعضاء والأمان',notifications:'📣 التواصل',tips:'🧰 أدوات'};
+function renderTabs(){const html=visibleTabs().map(t=>(SIDE_GROUPS[t[0]]?'<div class="side-group">'+SIDE_GROUPS[t[0]]+'</div>':'')+'<button class="tab '+(state.tab===t[0]?'active':'')+'" onclick="setTab(\''+t[0]+'\')"><span>'+t[1]+'</span><b>'+t[2]+'</b>'+tabBadge(t[0])+'</button>').join('');$('sideTabs').innerHTML=html;
   const inMain=NAV_MAIN.includes(state.tab);
   $('mobileTabs').innerHTML=NAV_MAIN.filter(canTab).map(k=>{const t=tabs.find(x=>x[0]===k);return '<button class="tab '+(state.tab===k?'active':'')+'" onclick="navTo(\''+k+'\')"><span>'+t[1]+'</span><b>'+NAV_SHORT[k]+'</b></button>'}).join('')+'<button class="tab '+(inMain?'':'active')+'" onclick="openMore()"><span>☰</span>'+(((state.badges||{}).otps||0)+((state.badges||{}).resets||0)?'<i class="tab-badge">'+(((state.badges||{}).otps||0)+((state.badges||{}).resets||0))+'</i>':'')+'<b>'+(inMain?'المزيد':esc(NAV_SHORT[state.tab]||'المزيد'))+'</b></button>';
   const mg=$('moreGrid');if(mg)mg.innerHTML=visibleTabs().map(t=>'<button type="button" class="'+(state.tab===t[0]?'active':'')+'" onclick="navTo(\''+t[0]+'\')"><i>'+t[1]+'</i>'+t[2]+tabBadge(t[0])+'</button>').join('')}
@@ -1146,7 +1178,7 @@ async function loadHelperActivity(){
 
 async function loadAll(){await Promise.all([loadStats(),loadRows(),checkPwRequests(true)])}
 async function safeCount(table,filter){try{let q=sb.from(table).select('id',{count:'exact',head:true});if(filter)q=filter(q);const r=await q;return r.error?0:(r.count??0)}catch(e){return 0}}
-async function loadStats(){const [j,p,s,l,pv,np]=await Promise.all([safeCount('jobs'),safeCount('pharmacies'),safeCount('pharmacists'),safeCount('pharmacy_sales'),safeCount('pharmacists',q=>q.eq('verification_status','pending').eq('is_verified',false)),safeCount('pharmacists',q=>q.is('verification_card_url',null).eq('is_verified',false))]);$('sJobs').textContent=j;$('sPharmacies').textContent=p;$('sPharmacists').textContent=s;$('sSales').textContent=l;$('sPending').textContent=pv;$('sNoProof').textContent=np}
+async function loadStats(){const [j,p,s,l,pv,np]=await Promise.all([safeCount('jobs'),safeCount('pharmacies'),safeCount('pharmacists'),safeCount('pharmacy_sales'),safeCount('pharmacists',q=>q.eq('verification_status','pending').eq('is_verified',false)),safeCount('pharmacists',q=>q.is('verification_card_url',null).eq('is_verified',false))]);$('sJobs').textContent=j;$('sPharmacies').textContent=p;$('sPharmacists').textContent=s;$('sSales').textContent=l;$('sPending').textContent=pv;$('sNoProof').textContent=np;document.querySelector('.dash-alert.pend')?.classList.toggle('zero',!pv);document.querySelector('.dash-alert.nop')?.classList.toggle('zero',!np)}
 function jumpToPendingVerifications(){setTab('pharmacists');state.filterPending=true;state.filterNoProof=false;renderRows()}
 function jumpToNoProof(){setTab('pharmacists');state.filterNoProof=true;state.filterPending=false;renderRows()}
 function togglePendingFilter(){state.filterPending=!state.filterPending;if(state.filterPending)state.filterNoProof=false;renderRows()}
@@ -1173,7 +1205,8 @@ async function loadRows(){state.loading=true;$('rows').innerHTML='<div class="lo
   if(r?.error){if(isMissingTable(r.error)){state.rows=[];renderRows();return}throw r.error}state.rows=r?.data||[];renderRows()}catch(err){$('rows').innerHTML='<div class="empty">'+esc(friendly(err))+'</div>'}finally{state.loading=false}}
 function filteredRows(){let rows=state.rows;if(state.tab==='pharmacists'){if(state.filterPending){rows=rows.filter(x=>x.verification_status==='pending'&&x.is_verified!==true)}else if(state.filterNoProof){rows=rows.filter(x=>!x.verification_card_url&&x.is_verified!==true)}}const q=$('search').value.trim().toLowerCase();if(!q)return rows;return rows.filter(x=>JSON.stringify(x).toLowerCase().includes(q))}
 function renderRows(){renderRowsCore();pruneForHelper($('rows'));if(state.tab==='helpers')loadHelperActivity()}
-function renderRowsCore(){const rows=filteredRows();const pFilterBtn=$('pendingFilterBtn');const npFilterBtn=$('noProofFilterBtn');if(pFilterBtn){pFilterBtn.classList.toggle('hide',state.tab!=='pharmacists');pFilterBtn.classList.toggle('is-active',state.filterPending===true)}if(npFilterBtn){npFilterBtn.classList.toggle('hide',state.tab!=='pharmacists');npFilterBtn.classList.toggle('is-active',state.filterNoProof===true)}if(state.tab==='helpers'){renderHelpers(rows);return}if(state.tab==='moderation'){renderModeration(rows);return}if(state.tab==='otps'){renderOtps(rows);return}if(state.tab==='resets'){renderResets(rows);return}if(state.tab==='notifications'){renderNotifications(rows);return}if(state.tab==='contacts'){renderContacts(rows);return}if(state.tab==='tips'){renderTipsAdmin();return}if(state.tab==='chats'){renderChatsAdmin();return}if(['comments','reports','swaps','relief'].includes(state.tab)){renderExtraAdmin();return}if(!rows.length){let msg='لا توجد بيانات';if(state.filterPending)msg='مفيش طلبات توثيق معلقة حاليًا 🎉';else if(state.filterNoProof)msg='مفيش حسابات قديمة بدون إثبات 🎉';$('rows').innerHTML='<div class="empty">'+msg+'</div>';return}let html='';if(state.tab==='jobs')html=rows.map(jobRow).join('');if(state.tab==='pharmacies')html=rows.map(pharmacyRow).join('');if(state.tab==='pharmacists')html=rows.map(pharmacistRow).join('');if(state.tab==='sales')html=rows.map(saleRow).join('');$('rows').innerHTML=html}
+function renderRowsCore(){const rows=filteredRows();const pFilterBtn=$('pendingFilterBtn');const npFilterBtn=$('noProofFilterBtn');if(pFilterBtn){pFilterBtn.classList.toggle('hide',state.tab!=='pharmacists');pFilterBtn.classList.toggle('is-active',state.filterPending===true)}if(npFilterBtn){npFilterBtn.classList.toggle('hide',state.tab!=='pharmacists');npFilterBtn.classList.toggle('is-active',state.filterNoProof===true)}if(state.tab==='helpers'){renderHelpers(rows);return}if(state.tab==='moderation'){renderModeration(rows);return}if(state.tab==='otps'){renderOtps(rows);return}if(state.tab==='resets'){renderResets(rows);return}if(state.tab==='notifications'){renderNotifications(rows);return}if(state.tab==='contacts'){renderContacts(rows);return}if(state.tab==='tips'){renderTipsAdmin();return}if(state.tab==='chats'){renderChatsAdmin();return}if(['comments','reports','swaps','relief'].includes(state.tab)){renderExtraAdmin();return}if(!rows.length){let msg='لا توجد بيانات';if(state.filterPending)msg='مفيش طلبات توثيق معلقة حاليًا 🎉';else if(state.filterNoProof)msg='مفيش حسابات قديمة بدون إثبات 🎉';$('rows').innerHTML='<div class="empty">'+msg+'</div>';return}let html='';if(state.tab==='jobs')html=rows.map(jobRow).join('');if(state.tab==='pharmacies')html=rows.map(pharmacyRow).join('');if(state.tab==='pharmacists')html=rows.map(pharmacistRow).join('');if(state.tab==='sales')html=rows.map(saleRow).join('');$('rows').innerHTML=html;panelCount(rows.length)}
+function panelCount(n){const pt=$('panelTitle');if(!pt)return;let c=pt.querySelector('.panel-count');if(!c){c=document.createElement('span');c.className='panel-count';pt.appendChild(c)}c.textContent=n}
 function jobRow(x){return '<div class="row"><div class="row-main"><div><h4 class="title">'+esc(x.title)+'</h4><div class="meta"><span class="chip blue">'+esc(x.pharmacies?.name||'صيدلية')+'</span><span class="chip">'+g(x.governorate)+(x.city?' · '+esc(x.city):'')+'</span><span class="chip '+(x.is_active?'green':'red')+'">'+(x.is_active?'نشط':'متوقف')+'</span><span class="chip">👁 '+(x.view_count||0)+'</span><span class="chip">'+ago(x.created_at)+'</span></div></div><div class="actions"><button class="btn small '+(x.is_active?'danger':'ok')+'" onclick="toggleJob(event,\''+x.id+'\','+(!x.is_active)+')">'+(x.is_active?'إيقاف':'تشغيل')+'</button><button class="btn small" onclick="openItem(\'job\',\''+x.id+'\')">عرض</button><button class="btn small danger" onclick="deleteRow(event,\'jobs\',\''+x.id+'\')">حذف</button></div></div>'+(x.description?'<p class="desc">'+esc(x.description)+'</p>':'')+'</div>'}
 function pharmacyDetailPanel(x){
   return `<details class="detail-panel"><summary>👁 كل تفاصيل الصيدلية</summary>
