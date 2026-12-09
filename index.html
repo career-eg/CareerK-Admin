@@ -708,6 +708,26 @@ body.is-helper .dash-title span{color:#7ee2a8}
   .actions .btn,.actions .btn.small{flex:0 0 auto;min-height:32px;padding:6px 12px;font-size:12px;white-space:nowrap}
   .actions>.no-verify-hint,.actions>.verify-link{flex:1 1 100%}
 }
+
+.ov-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-bottom:16px}
+.ov-card{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:start;background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px;cursor:pointer;transition:box-shadow .15s,transform .15s;font:inherit;color:inherit}
+.ov-card:hover:not([disabled]){box-shadow:0 8px 22px rgba(30,26,36,.08);transform:translateY(-1px)}
+.ov-card[disabled]{cursor:default;opacity:1;color:inherit}
+.ov-card[disabled] b{color:#062F30}
+.ov-card .ov-ic{font-size:20px;width:38px;height:38px;border-radius:12px;background:#f3f7f6;display:grid;place-items:center;margin-bottom:6px}
+.ov-card b{font:900 26px Nunito,Tajawal,sans-serif;color:#062F30;line-height:1.1}
+.ov-card small{font:800 13px Tajawal,sans-serif;color:#44403c}
+.ov-card em{font:700 11.5px Tajawal,sans-serif;font-style:normal;color:#8a8070;margin-top:2px}
+.ov-card.hot{border-color:#ffb27a;background:linear-gradient(135deg,#fff7ef,#fff)}
+.ov-card.hot b{color:#e8590c}
+.ov-h{margin:6px 2px 10px;font:900 15px Tajawal,sans-serif;color:#062F30}
+.ov-acts{display:flex;flex-direction:column;gap:8px}
+.ov-act{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.ov-act-t{font:800 14px Tajawal,sans-serif;color:#1c1917}
+.ov-act-s{font:600 12.5px Tajawal,sans-serif;color:#78716c;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ov-act-f{display:flex;justify-content:space-between;align-items:center;margin-top:6px;font:700 11.5px Tajawal,sans-serif;color:#a8a29e}
+.ov-act-f a{color:#e8590c;font-weight:900;text-decoration:none}
+@media(max-width:820px){.ov-grid{grid-template-columns:1fr 1fr;gap:8px}.ov-card{padding:10px 12px;border-radius:16px}.ov-card .ov-ic{width:30px;height:30px;font-size:16px;margin-bottom:2px;border-radius:10px}.ov-card b{font-size:21px}.ov-card small{font-size:12px}.ov-card em{font-size:11px}}
 </style>
 
 <link rel="manifest" href="./manifest.json?v=62">
@@ -768,7 +788,7 @@ body.is-helper .dash-title span{color:#7ee2a8}
     <main class="content">
       <div class="panel">
         <div class="panel-head">
-          <h3 id="panelTitle">الوظائف</h3>
+          <h3 id="panelTitle">نظرة عامة</h3>
           <div class="panel-head-actions">
             <button type="button" class="filter-chip hide" id="pendingFilterBtn" onclick="togglePendingFilter()">⏳ طلبات التوثيق فقط</button>
             <button type="button" class="filter-chip hide" id="noProofFilterBtn" onclick="toggleNoProofFilter()">🚨 حسابات قديمة بدون إثبات</button>
@@ -835,9 +855,9 @@ body.is-helper .dash-title span{color:#7ee2a8}
 const SUPABASE_URL='https://wcdbtxvyjtsqdhigzdgi.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_qspjh8HScIC9jjjyvnoGVA_06tT1jFl';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
-const tabs=[['jobs','💼','الوظائف'],['pharmacies','🏥','الصيدليات'],['pharmacists','💊','الصيادلة'],['sales','🏪','صيدليات للبيع'],['helpers','🤝','المساعدين'],['moderation','🛡️','الحظر والباسورد'],['otps','🔑','استعادة الباسورد'],['resets','🔄','طلبات استعادة'],['notifications','🔔','الإشعارات'],['contacts','📞','أرقام التواصل'],['tips','💡','معلومة اليوم'],['chats','💬','المحادثات'],['comments','🗨️','التعليقات'],['reports','🚩','البلاغات'],['swaps','🔄','تبادل الأدوية'],['relief','🚨','شيفت بديل']];
+const tabs=[['overview','📊','نظرة عامة'],['jobs','💼','الوظائف'],['pharmacies','🏥','الصيدليات'],['pharmacists','💊','الصيادلة'],['sales','🏪','صيدليات للبيع'],['helpers','🤝','المساعدين'],['moderation','🛡️','الحظر والباسورد'],['otps','🔑','استعادة الباسورد'],['resets','🔄','طلبات استعادة'],['notifications','🔔','الإشعارات'],['contacts','📞','أرقام التواصل'],['tips','💡','معلومة اليوم'],['chats','💬','المحادثات'],['community','👥','المجتمع'],['comments','🗨️','التعليقات'],['reports','🚩','البلاغات'],['swaps','🔄','تبادل الأدوية'],['relief','🚨','شيفت بديل'],['blocks','⛔','الحظر بين الأعضاء']];
 const govs={cairo:'القاهرة',giza:'الجيزة',alex:'الإسكندرية',qalyubia:'القليوبية',sharqia:'الشرقية',dakahlia:'الدقهلية',beheira:'البحيرة',kafr:'كفر الشيخ',gharbia:'الغربية',menoufia:'المنوفية',damietta:'دمياط',portsaid:'بورسعيد',ismailia:'الإسماعيلية',suez:'السويس',nsinai:'شمال سيناء',ssinai:'جنوب سيناء',redsea:'البحر الأحمر',matrouh:'مطروح',faiyum:'الفيوم',benisuef:'بني سويف',minya:'المنيا',assiut:'أسيوط',sohag:'سوهاج',qena:'قنا',luxor:'الأقصر',aswan:'أسوان',newvalley:'الوادي الجديد'};
-const state={user:null,manager:null,tab:'jobs',rows:[],loading:false,filterPending:false,filterNoProof:false};
+const state={user:null,manager:null,tab:'overview',rows:[],loading:false,filterPending:false,filterNoProof:false};
 const $=id=>document.getElementById(id);
 function waToEmail(wa){return String(wa||'').replace(/\D/g,'')+'@career.local'}
 function adminToEmail(value){const v=String(value||'').trim();if(!v||v.toLowerCase()==='admin')return 'admin@career.local';if(v.includes('@'))return v;return waToEmail(v)}
@@ -870,11 +890,11 @@ function waLink(num, msg, name){
   const n=normalizeWa(num);
   return n?'https://wa.me/'+n+'?text='+encodeURIComponent(finalMsg):'#'
 }
-const NAV_MAIN=['pharmacists','jobs','pharmacies','notifications'];
-const NAV_SHORT={tips:'المعلومة',pharmacists:'الصيادلة',jobs:'الوظائف',pharmacies:'الصيدليات',notifications:'الإشعارات',sales:'للبيع',helpers:'المساعدين',moderation:'الحظر',otps:'الأكواد',resets:'الطلبات',contacts:'الأرقام'};
+const NAV_MAIN=['overview','pharmacists','jobs','community'];
+const NAV_SHORT={overview:'الملخص',community:'المجتمع',blocks:'الحظر',tips:'المعلومة',pharmacists:'الصيادلة',jobs:'الوظائف',pharmacies:'الصيدليات',notifications:'الإشعارات',sales:'للبيع',helpers:'المساعدين',moderation:'الحظر',otps:'الأكواد',resets:'الطلبات',contacts:'الأرقام'};
 function tabBadge(k){const n=(state.badges||{})[k]||0;return n?'<i class="tab-badge">'+n+'</i>':''}
 function visibleTabs(){return tabs.filter(t=>canTab(t[0]))}
-const SIDE_GROUPS={jobs:'📋 المحتوى',helpers:'🛡️ الأعضاء والأمان',notifications:'📣 التواصل',tips:'🧰 أدوات'};
+const SIDE_GROUPS={overview:'🏠 الرئيسية',jobs:'📋 المحتوى',helpers:'🛡️ الأعضاء والأمان',notifications:'📣 التواصل',tips:'🧰 أدوات'};
 function renderTabs(){const html=visibleTabs().map(t=>(SIDE_GROUPS[t[0]]?'<div class="side-group">'+SIDE_GROUPS[t[0]]+'</div>':'')+'<button class="tab '+(state.tab===t[0]?'active':'')+'" onclick="setTab(\''+t[0]+'\')"><span>'+t[1]+'</span><b>'+t[2]+'</b>'+tabBadge(t[0])+'</button>').join('');$('sideTabs').innerHTML=html;
   const inMain=NAV_MAIN.includes(state.tab);
   $('mobileTabs').innerHTML=NAV_MAIN.filter(canTab).map(k=>{const t=tabs.find(x=>x[0]===k);return '<button class="tab '+(state.tab===k?'active':'')+'" onclick="navTo(\''+k+'\')"><span>'+t[1]+'</span><b>'+NAV_SHORT[k]+'</b></button>'}).join('')+'<button class="tab '+(inMain?'':'active')+'" onclick="openMore()"><span>☰</span>'+(((state.badges||{}).otps||0)+((state.badges||{}).resets||0)?'<i class="tab-badge">'+(((state.badges||{}).otps||0)+((state.badges||{}).resets||0))+'</i>':'')+'<b>'+(inMain?'المزيد':esc(NAV_SHORT[state.tab]||'المزيد'))+'</b></button>';
@@ -960,7 +980,7 @@ const TIP_CATS={interaction:'💊 تداخل دوائي',counselling:'🗣️ ن
 function cairoDate(off){const d=new Date(new Date().toLocaleString('en-US',{timeZone:'Africa/Cairo'}));d.setDate(d.getDate()+(off||0));return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 /* ===== Reports / medicine swaps / relief shifts (admin only) ===== */
 const RP_REASON={spam:'سبام',fake:'إعلان وهمي',abuse:'إساءة',inappropriate:'محتوى غير لائق',illegal:'مخالف للقانون',other:'سبب تاني'};
-const RP_TYPE={comment:'تعليق',job:'وظيفة',sale:'صيدلية للبيع',pharmacist:'بروفايل صيدلي',chat:'محادثة',user:'عضو'};
+const RP_TYPE={post:'بوست في المجتمع',comment:'تعليق',job:'وظيفة',sale:'صيدلية للبيع',pharmacist:'بروفايل صيدلي',chat:'محادثة',user:'عضو'};
 async function loadExtraAdmin(tab){
   let r;
   if(tab==='comments') r=await sb.from('listing_comments').select('*').order('created_at',{ascending:false}).limit(300);
@@ -979,9 +999,11 @@ async function loadExtraAdmin(tab){
     await Promise.all(ids.slice(0,150).map(async id=>{if(state.rpNames[id])return;try{const c=await sb.rpc('chat_member_card',{p_uid:id});state.rpNames[id]=c.data?.name||'عضو'}catch(e){}}));
     const jobIds=[...new Set(state.rows.filter(x=>x.target_type==='job').map(x=>x.target_id))];
     const saleIds=[...new Set(state.rows.filter(x=>x.target_type==='sale').map(x=>x.target_id))];
+    const postIds=[...new Set(state.rows.filter(x=>x.target_type==='post').map(x=>x.target_id))];
     state.cmTitles={};
     try{if(jobIds.length){const j=await sb.from('jobs').select('id,title').in('id',jobIds.slice(0,200));(j.data||[]).forEach(x=>state.cmTitles['job:'+x.id]=x.title)}}catch(e){}
     try{if(saleIds.length){const j=await sb.from('pharmacy_sales').select('id,title').in('id',saleIds.slice(0,200));(j.data||[]).forEach(x=>state.cmTitles['sale:'+x.id]=x.title)}}catch(e){}
+    try{if(postIds.length){const j=await sb.from('community_posts').select('id,body').in('id',postIds.slice(0,200));(j.data||[]).forEach(x=>state.cmTitles['post:'+x.id]=String(x.body||'').slice(0,60))}}catch(e){}
   }
   renderRows();
 }
@@ -989,7 +1011,7 @@ async function toggleCommentHidden(id,hide){const r=await sb.from('listing_comme
 function renderExtraAdmin(){
   const tab=state.tab,q=($('search')?.value||'').trim().toLowerCase();
   const rows=(state.rows||[]).filter(x=>!q||JSON.stringify(x).toLowerCase().includes(q));
-  const notes={comments:'<b>🗨️ التعليقات:</b> كل التعليقات اللي الأعضاء بيكتبوها تحت الوظايف وإعلانات بيع الصيدليات. «إخفاء» بيخفي التعليق عن الكل ماعدا صاحبه، و«مسح» بيشيله نهائيًا. التعليق متاح للحسابات الموثّقة بس.',reports:'<b>🚩 البلاغات:</b> أي عضو بيبلّغ عن إعلان أو عضو أو محادثة بيظهر هنا. راجعه، وبعدها علّم عليه "اتحل" أو "مرفوض". جوجل بلاي بتطلب إن البلاغات تتراجع بسرعة.',swaps:'<b>🔄 تبادل الأدوية:</b> كل إعلانات التبادل (عرض/طلب). تقدر تخفي أو تمسح أي إعلان مخالف.',relief:'<b>🚨 شيفت بديل:</b> كل طلبات الشيفت البديل. تقدر تلغي أو تمسح أي طلب.'};
+  const notes={comments:'<b>🗨️ التعليقات:</b> كل التعليقات والردود اللي الأعضاء بيكتبوها تحت الوظايف وإعلانات البيع وبوستات المجتمع. «إخفاء» بيخفي التعليق عن الكل ماعدا صاحبه، و«مسح» بيشيله نهائيًا. التعليق متاح للحسابات الموثّقة بس.',reports:'<b>🚩 البلاغات:</b> أي عضو بيبلّغ عن إعلان أو عضو أو محادثة بيظهر هنا. راجعه، وبعدها علّم عليه "اتحل" أو "مرفوض". جوجل بلاي بتطلب إن البلاغات تتراجع بسرعة.',swaps:'<b>🔄 تبادل الأدوية:</b> كل إعلانات التبادل (عرض/طلب). تقدر تخفي أو تمسح أي إعلان مخالف.',relief:'<b>🚨 شيفت بديل:</b> كل طلبات الشيفت البديل. تقدر تلغي أو تمسح أي طلب.'};
   const head=`<div class="helper-note">${notes[tab]}<br>📊 <b>${(state.rows||[]).length}</b> ${tab==='reports'?'بلاغ · مفتوح: <b>'+(state.rows||[]).filter(x=>x.status==='open').length+'</b>':tab==='comments'?'تعليق · مخفي: <b>'+(state.rows||[]).filter(x=>x.is_hidden).length+'</b>':'إعلان'}</div>`;
   if(state.extraErr){$('rows').innerHTML=head+'<div class="empty">'+esc(state.extraErr)+'</div>';return}
   if(!rows.length){$('rows').innerHTML=head+'<div class="empty">مفيش حاجة هنا دلوقتي.</div>';return}
@@ -997,15 +1019,15 @@ function renderExtraAdmin(){
   $('rows').innerHTML=head+rows.map(x=>{
     if(tab==='comments'){const key=x.target_type+':'+x.target_id;const ttl=(state.cmTitles||{})[key];return `<div class="row"><div class="row-main"><div style="flex:1;min-width:0">
       <h4 class="title">🗨️ ${nm(x.user_id)}</h4>
-      <div class="meta"><span class="chip ${x.is_hidden?'red':'green'}">${x.is_hidden?'مخفي':'ظاهر'}</span><span class="chip">${ago(x.created_at)}</span><span class="chip blue">${x.target_type==='job'?'وظيفة':'صيدلية للبيع'}${ttl?': '+esc(ttl):''}</span></div>
+      <div class="meta"><span class="chip ${x.is_hidden?'red':'green'}">${x.is_hidden?'مخفي':'ظاهر'}</span><span class="chip">${ago(x.created_at)}</span><span class="chip blue">${x.target_type==='job'?'وظيفة':x.target_type==='post'?'بوست في المجتمع':'صيدلية للبيع'}${ttl?': '+esc(ttl):''}</span>${x.parent_id?'<span class="chip">↩️ رد</span>':''}</div>
       <p class="desc" style="margin:6px 0 0;white-space:pre-wrap">${esc(x.body)}</p>
-      <div class="actions" style="margin-top:8px"><a class="btn small" target="_blank" href="https://careerk.net/#${x.target_type==='job'?'job':'sale'}-${esc(x.target_id)}">افتح الإعلان</a>${x.is_hidden?`<button class="btn small" onclick="toggleCommentHidden('${x.id}',false)">👁 إظهار</button>`:`<button class="btn small" onclick="toggleCommentHidden('${x.id}',true)">🙈 إخفاء</button>`}<button class="btn danger small" onclick="delExtra('listing_comments','${x.id}')">🗑 مسح</button></div>
+      <div class="actions" style="margin-top:8px"><a class="btn small" target="_blank" href="https://careerk.net/#${x.target_type==='job'?'job':x.target_type==='post'?'post':'sale'}-${esc(x.target_id)}">افتح</a>${x.is_hidden?`<button class="btn small" onclick="toggleCommentHidden('${x.id}',false)">👁 إظهار</button>`:`<button class="btn small" onclick="toggleCommentHidden('${x.id}',true)">🙈 إخفاء</button>`}<button class="btn danger small" onclick="delExtra('listing_comments','${x.id}')">🗑 مسح</button></div>
     </div></div></div>`;}
     if(tab==='reports') return `<div class="row"><div class="row-main"><div style="flex:1;min-width:0">
       <h4 class="title">🚩 ${RP_TYPE[x.target_type]||x.target_type} — ${RP_REASON[x.reason]||x.reason}</h4>
       <div class="meta"><span class="chip ${x.status==='open'?'red':'green'}">${x.status==='open'?'مفتوح':x.status==='resolved'?'اتحل':'مرفوض'}</span><span class="chip">${ago(x.created_at)}</span><span class="chip blue">المبلّغ: ${nm(x.reporter_id)}</span>${x.target_user_id?`<span class="chip">ضد: ${nm(x.target_user_id)}</span>`:''}</div>
       ${x.details?`<p class="desc" style="margin:6px 0 0">${esc(x.details)}</p>`:''}
-      <div class="actions" style="margin-top:8px">${x.target_type==='job'&&x.target_id?`<a class="btn small" target="_blank" href="https://careerk.net/#job-${esc(x.target_id)}">افتح الوظيفة</a>`:''}${x.target_type==='comment'&&x.target_id?`<a class="btn small" target="_blank" href="https://careerk.net/#${String(x.target_id).split(':')[0]==='sale'?'sale':'job'}-${esc(String(x.target_id).split(':')[1]||'')}">افتح الإعلان</a>`:''}${x.target_type==='sale'&&x.target_id?`<a class="btn small" target="_blank" href="https://careerk.net/#sale-${esc(x.target_id)}">افتح الإعلان</a>`:''}${x.status==='open'?`<button class="btn small" onclick="setReportStatus('${x.id}','resolved')">✅ اتحل</button><button class="btn small" onclick="setReportStatus('${x.id}','dismissed')">✖ مرفوض</button>`:`<button class="btn small" onclick="setReportStatus('${x.id}','open')">↩ افتحه تاني</button>`}</div>
+      <div class="actions" style="margin-top:8px">${x.target_type==='job'&&x.target_id?`<a class="btn small" target="_blank" href="https://careerk.net/#job-${esc(x.target_id)}">افتح الوظيفة</a>`:''}${x.target_type==='comment'&&x.target_id?`<a class="btn small" target="_blank" href="https://careerk.net/#${({sale:'sale',post:'post'})[String(x.target_id).split(':')[0]]||'job'}-${esc(String(x.target_id).split(':')[1]||'')}">افتح الإعلان</a>`:''}${x.target_type==='sale'&&x.target_id?`<a class="btn small" target="_blank" href="https://careerk.net/#sale-${esc(x.target_id)}">افتح الإعلان</a>`:''}${x.target_type==='post'&&x.target_id?`<a class="btn small" target="_blank" href="https://careerk.net/#post-${esc(x.target_id)}">افتح البوست</a>`:''}${x.status==='open'?`<button class="btn small" onclick="setReportStatus('${x.id}','resolved')">✅ اتحل</button><button class="btn small" onclick="setReportStatus('${x.id}','dismissed')">✖ مرفوض</button>`:`<button class="btn small" onclick="setReportStatus('${x.id}','open')">↩ افتحه تاني</button>`}</div>
     </div></div></div>`;
     if(tab==='swaps') return `<div class="row"><div class="row-main"><div style="flex:1;min-width:0">
       <h4 class="title">${x.post_type==='sell'?'💊 عرض':'🔎 طلب'}: ${esc(x.medicine_name)}</h4>
@@ -1025,6 +1047,69 @@ async function setReportStatus(id,st){const r=await sb.from('content_reports').u
 async function toggleSwap(id,show){const r=await sb.from('medicine_swaps').update(show?{is_active:true,is_rejected:false}:{is_active:false}).eq('id',id);if(r.error){toast(friendly(r.error),'error');return}toast('تم');loadExtraAdmin('swaps')}
 async function cancelRelief(id){const r=await sb.from('relief_shifts').update({status:'cancelled'}).eq('id',id);if(r.error){toast(friendly(r.error),'error');return}toast('تم');loadExtraAdmin('relief')}
 async function delExtra(table,id){if(!confirm('تمسح ده نهائيًا؟'))return;const r=await sb.from(table).delete().eq('id',id);if(r.error){toast(friendly(r.error),'error');return}toast('اتمسح');loadExtraAdmin(state.tab)}
+
+/* ===== v88: Overview / Community / Member blocks (admin) ===== */
+const OV_CARDS=[
+  ['pharmacists','💊','صيادلة',o=>`${o.pharmacists_verified??0} موثق · +${o.pharmacists_7d??0} الأسبوع ده`,'pharmacists'],
+  ['pharmacists_pending','⏳','طلبات توثيق',()=>'مستنية مراجعتك','pharmacists'],
+  ['pharmacies','🏥','صيدليات',o=>`+${o.pharmacies_7d??0} الأسبوع ده`,'pharmacies'],
+  ['jobs_active','💼','وظايف شغالة',o=>`من ${o.jobs??0} · +${o.jobs_7d??0} الأسبوع ده`,'jobs'],
+  ['sales','🏪','إعلانات بيع/إيجار',()=>'','sales'],
+  ['posts','👥','بوستات المجتمع',o=>`+${o.posts_7d??0} الأسبوع ده`,'community'],
+  ['comments','🗨️','تعليقات',o=>`+${o.comments_7d??0} الأسبوع ده`,'comments'],
+  ['chat_24h','💬','رسايل آخر 24 ساعة',o=>`${o.chat_total??0} رسالة إجمالي`,'chats'],
+  ['reports_open','🚩','بلاغات مفتوحة',()=>'','reports'],
+  ['active_24h','🟢','دخلوا آخر 24 ساعة',o=>`${o.active_7d??0} آخر 7 أيام`,null],
+  ['push_users','🔔','مفعّلين الإشعارات',()=>'على الموبايل',null],
+  ['recovery_emails','📧','إيميل استرجاع مؤكد',()=>'',null],
+  ['relief_open','🚨','شيفت بديل مفتوح',()=>'','relief'],
+  ['blocks','⛔','حظر بين الأعضاء',()=>'','blocks']
+];
+const ACT_LINK=l=>{const [t,id]=String(l||'').split(':');if(t==='reports')return null;const m={pharmacist:'pharmacist',job:'job',sale:'sale',post:'post'};return m[t]&&id?'https://careerk.net/#'+m[t]+'-'+id:null};
+async function loadOverview(){
+  const [o,a]=await Promise.all([sb.rpc('admin_overview'),sb.rpc('admin_activity',{p_limit:80})]);
+  state.ovErr=o.error?friendly(o.error)+(/admin_overview|schema cache/.test(o.error.message||'')?' — شغّل SQL v88':''):null;
+  state.ov=o.data||{};state.rows=a.data||[];renderRows();
+}
+function renderOverview(){
+  const o=state.ov||{};
+  if(state.ovErr){$('rows').innerHTML='<div class="empty">'+esc(state.ovErr)+'</div>';return}
+  const cards=OV_CARDS.filter(c=>o[c[0]]!==undefined).map(c=>`<button type="button" class="ov-card ${c[0]==='pharmacists_pending'&&o[c[0]]>0||c[0]==='reports_open'&&o[c[0]]>0?'hot':''}" ${c[4]?`onclick="setTab('${c[4]}')"`:'disabled'}><span class="ov-ic">${c[1]}</span><b>${Number(o[c[0]]||0).toLocaleString('en')}</b><small>${c[2]}</small>${c[3](o)?`<em>${esc(c[3](o))}</em>`:''}</button>`).join('');
+  const q=($('search')?.value||'').trim().toLowerCase();
+  const acts=(state.rows||[]).filter(x=>!q||JSON.stringify(x).toLowerCase().includes(q)).map(x=>{const href=ACT_LINK(x.link);return `<div class="ov-act"><div class="ov-act-t">${esc(x.title)}</div>${x.sub?`<div class="ov-act-s">${esc(x.sub)}</div>`:''}<div class="ov-act-f"><span>${ago(x.at)}</span>${href?`<a target="_blank" rel="noopener" href="${esc(href)}">افتح ↗</a>`:x.link==='reports'?`<a href="#" onclick="event.preventDefault();setTab('reports')">البلاغات ←</a>`:''}</div></div>`}).join('');
+  $('rows').innerHTML=`<div class="ov-grid">${cards}</div><h4 class="ov-h">⚡ آخر حاجات حصلت على المنصة</h4><div class="ov-acts">${acts||'<div class="empty">مفيش نشاط</div>'}</div>`;
+  panelCount((state.rows||[]).length);
+}
+const CY_K={question:'❓ سؤال',shortage:'💊 نواقص',diary:'📝 يوميات'};
+async function loadCommunityAdmin(){
+  const r=await sb.rpc('community_feed',{p_kind:null,p_before:null,p_limit:50,p_id:null});
+  state.cyErr=r.error?friendly(r.error):null;state.rows=r.data||[];renderRows();
+}
+function renderCommunityAdmin(){
+  const q=($('search')?.value||'').trim().toLowerCase();
+  const rows=(state.rows||[]).filter(x=>!q||JSON.stringify(x).toLowerCase().includes(q));
+  const head=`<div class="helper-note"><b>👥 المجتمع:</b> كل بوستات الصيادلة (أسئلة، نواقص، يوميات). «إخفاء» بيخفي البوست عن الكل ماعدا صاحبه، و«مسح» بيشيله نهائيًا مع تعليقاته.<br>📊 <b>${(state.rows||[]).length}</b> بوست · مخفي: <b>${(state.rows||[]).filter(x=>x.is_hidden).length}</b></div>`;
+  if(state.cyErr){$('rows').innerHTML=head+'<div class="empty">'+esc(state.cyErr)+'</div>';return}
+  if(!rows.length){$('rows').innerHTML=head+'<div class="empty">لسه مفيش بوستات.</div>';return}
+  $('rows').innerHTML=head+rows.map(x=>`<div class="row"><div class="row-main"><div style="flex:1;min-width:0">
+    <h4 class="title">${esc(x.author?.name||'عضو')} ${x.author?.verified?'✅':''}</h4>
+    <div class="meta"><span class="chip blue">${CY_K[x.kind]||x.kind}</span><span class="chip ${x.is_hidden?'red':'green'}">${x.is_hidden?'مخفي':'ظاهر'}</span>${x.governorate?`<span class="chip">${g(x.governorate)}</span>`:''}<span class="chip">👍 ${x.likes||0}</span><span class="chip">🗨️ ${x.comments||0}</span>${(x.images||[]).length?`<span class="chip">📷 ${(x.images||[]).length}</span>`:''}${x.kind==='question'&&x.is_solved?'<span class="chip green">✔️ اتحلت</span>':''}<span class="chip">${ago(x.created_at)}</span></div>
+    <p class="desc" style="margin:6px 0 0;white-space:pre-wrap;max-height:9em;overflow:hidden">${esc(x.body)}</p>
+    <div class="actions" style="margin-top:8px"><a class="btn small" target="_blank" href="https://careerk.net/#post-${esc(x.id)}">افتح</a><button class="btn small" onclick="cyAdminHide('${x.id}',${!x.is_hidden})">${x.is_hidden?'👁 إظهار':'🙈 إخفاء'}</button><button class="btn danger small" onclick="delCommunity('${x.id}')">🗑 مسح</button></div>
+  </div></div></div>`).join('');
+}
+async function cyAdminHide(id,hide){const r=await sb.rpc('community_admin_hide',{p_post:id,p_hidden:hide});if(r.error||!r.data?.ok){toast(r.error?friendly(r.error):'حصلت مشكلة','error');return}toast(hide?'اتخفى':'رجع يظهر');loadCommunityAdmin()}
+async function delCommunity(id){if(!confirm('تمسح البوست ده نهائيًا مع تعليقاته؟'))return;const r=await sb.from('community_posts').delete().eq('id',id);if(r.error){toast(friendly(r.error),'error');return}try{await sb.from('listing_comments').delete().eq('target_type','post').eq('target_id',id)}catch(e){}toast('اتمسح');loadCommunityAdmin()}
+async function loadBlocksAdmin(){const r=await sb.rpc('admin_user_blocks');state.blErr=r.error?friendly(r.error)+(/admin_user_blocks|schema cache/.test(r.error.message||'')?' — شغّل SQL v88':''):null;state.rows=r.data||[];renderRows()}
+function renderBlocksAdmin(){
+  const head=`<div class="helper-note"><b>⛔ الحظر بين الأعضاء:</b> مين حظر مين على المنصة (من الشات أو البلاغات). ده حظر شخصي بين عضوين، مش حظر من المنصة — لو حد اتحظر من ناس كتير، راجع حسابه.<br>📊 <b>${(state.rows||[]).length}</b> حظر</div>`;
+  if(state.blErr){$('rows').innerHTML=head+'<div class="empty">'+esc(state.blErr)+'</div>';return}
+  const q=($('search')?.value||'').trim().toLowerCase();
+  const rows=(state.rows||[]).filter(x=>!q||JSON.stringify(x).toLowerCase().includes(q));
+  if(!rows.length){$('rows').innerHTML=head+'<div class="empty">مفيش حظر بين الأعضاء 🎉</div>';return}
+  const cnt={};(state.rows||[]).forEach(x=>cnt[x.blocked]=(cnt[x.blocked]||0)+1);
+  $('rows').innerHTML=head+rows.map(x=>`<div class="row"><div class="row-main"><div><h4 class="title">${esc(x.blocker_name)} ⛔ ${esc(x.blocked_name)}</h4><div class="meta"><span class="chip">${ago(x.created_at)}</span>${cnt[x.blocked]>1?`<span class="chip red">محظور من ${cnt[x.blocked]} أعضاء</span>`:''}</div></div></div></div>`).join('');
+}
 /* ===== Chats (admin only) — reads every conversation via chat_admin_threads() ===== */
 async function loadChatsAdmin(){
   const r=await sb.rpc('chat_admin_threads');
@@ -1122,7 +1207,7 @@ const PERMS=[
   ['contacts','📞','أرقام التواصل','تعديل أرقام التواصل اللي على الموقع'],
   ['tips','💡','معلومة اليوم','تعديل أو إخفاء معلومة اليوم اللي على الرئيسية']
 ];
-const TAB_PERMS={jobs:['jobs'],pharmacies:['verify','members'],pharmacists:['verify','members','delete_accounts'],sales:['sales'],helpers:[],moderation:['moderation'],otps:['otp'],resets:['resets'],notifications:['notify'],contacts:['contacts'],tips:['tips'],chats:[],comments:[],reports:[],swaps:[],relief:[]};
+const TAB_PERMS={jobs:['jobs'],pharmacies:['verify','members'],pharmacists:['verify','members','delete_accounts'],sales:['sales'],helpers:[],moderation:['moderation'],otps:['otp'],resets:['resets'],notifications:['notify'],contacts:['contacts'],tips:['tips'],chats:[],comments:[],reports:[],swaps:[],relief:[],overview:[],community:[],blocks:[]};
 function can(p){return !state.isHelper||(state.perms||[]).includes(p)}
 function canTab(t){if(!state.isHelper)return true;const need=TAB_PERMS[t];return !!need&&need.some(can)}
 const FN_PERMS={verifyPharmacist:'verify',rejectVerification:'verify',askMoreProof:'verify',sendRejectFromModal:'verify',remindUserToUploadProof:'verify',verifyPharmacy:'verify',
@@ -1200,12 +1285,15 @@ async function loadRows(){state.loading=true;$('rows').innerHTML='<div class="lo
   if(state.tab==='notifications')r=await sb.from('notifications').select('*').order('created_at',{ascending:false}).limit(200);
   if(state.tab==='tips'){await loadTipsAdmin();return}
   if(state.tab==='chats'){await loadChatsAdmin();return}
+  if(state.tab==='overview'){await loadOverview();return}
+  if(state.tab==='community'){await loadCommunityAdmin();return}
+  if(state.tab==='blocks'){await loadBlocksAdmin();return}
   if(['comments','reports','swaps','relief'].includes(state.tab)){await loadExtraAdmin(state.tab);return}
   if(state.tab==='contacts')r=await sb.from('contact_numbers').select('*').order('display_order',{ascending:true}).order('created_at',{ascending:true}).limit(50);
   if(r?.error){if(isMissingTable(r.error)){state.rows=[];renderRows();return}throw r.error}state.rows=r?.data||[];renderRows()}catch(err){$('rows').innerHTML='<div class="empty">'+esc(friendly(err))+'</div>'}finally{state.loading=false}}
 function filteredRows(){let rows=state.rows;if(state.tab==='pharmacists'){if(state.filterPending){rows=rows.filter(x=>x.verification_status==='pending'&&x.is_verified!==true)}else if(state.filterNoProof){rows=rows.filter(x=>!x.verification_card_url&&x.is_verified!==true)}}const q=$('search').value.trim().toLowerCase();if(!q)return rows;return rows.filter(x=>JSON.stringify(x).toLowerCase().includes(q))}
 function renderRows(){renderRowsCore();pruneForHelper($('rows'));if(state.tab==='helpers')loadHelperActivity()}
-function renderRowsCore(){const rows=filteredRows();const pFilterBtn=$('pendingFilterBtn');const npFilterBtn=$('noProofFilterBtn');if(pFilterBtn){pFilterBtn.classList.toggle('hide',state.tab!=='pharmacists');pFilterBtn.classList.toggle('is-active',state.filterPending===true)}if(npFilterBtn){npFilterBtn.classList.toggle('hide',state.tab!=='pharmacists');npFilterBtn.classList.toggle('is-active',state.filterNoProof===true)}if(state.tab==='helpers'){renderHelpers(rows);return}if(state.tab==='moderation'){renderModeration(rows);return}if(state.tab==='otps'){renderOtps(rows);return}if(state.tab==='resets'){renderResets(rows);return}if(state.tab==='notifications'){renderNotifications(rows);return}if(state.tab==='contacts'){renderContacts(rows);return}if(state.tab==='tips'){renderTipsAdmin();return}if(state.tab==='chats'){renderChatsAdmin();return}if(['comments','reports','swaps','relief'].includes(state.tab)){renderExtraAdmin();return}if(!rows.length){let msg='لا توجد بيانات';if(state.filterPending)msg='مفيش طلبات توثيق معلقة حاليًا 🎉';else if(state.filterNoProof)msg='مفيش حسابات قديمة بدون إثبات 🎉';$('rows').innerHTML='<div class="empty">'+msg+'</div>';return}let html='';if(state.tab==='jobs')html=rows.map(jobRow).join('');if(state.tab==='pharmacies')html=rows.map(pharmacyRow).join('');if(state.tab==='pharmacists')html=rows.map(pharmacistRow).join('');if(state.tab==='sales')html=rows.map(saleRow).join('');$('rows').innerHTML=html;panelCount(rows.length)}
+function renderRowsCore(){const rows=filteredRows();const pFilterBtn=$('pendingFilterBtn');const npFilterBtn=$('noProofFilterBtn');if(pFilterBtn){pFilterBtn.classList.toggle('hide',state.tab!=='pharmacists');pFilterBtn.classList.toggle('is-active',state.filterPending===true)}if(npFilterBtn){npFilterBtn.classList.toggle('hide',state.tab!=='pharmacists');npFilterBtn.classList.toggle('is-active',state.filterNoProof===true)}if(state.tab==='helpers'){renderHelpers(rows);return}if(state.tab==='moderation'){renderModeration(rows);return}if(state.tab==='otps'){renderOtps(rows);return}if(state.tab==='resets'){renderResets(rows);return}if(state.tab==='notifications'){renderNotifications(rows);return}if(state.tab==='contacts'){renderContacts(rows);return}if(state.tab==='tips'){renderTipsAdmin();return}if(state.tab==='chats'){renderChatsAdmin();return}if(state.tab==='overview'){renderOverview();return}if(state.tab==='community'){renderCommunityAdmin();return}if(state.tab==='blocks'){renderBlocksAdmin();return}if(['comments','reports','swaps','relief'].includes(state.tab)){renderExtraAdmin();return}if(!rows.length){let msg='لا توجد بيانات';if(state.filterPending)msg='مفيش طلبات توثيق معلقة حاليًا 🎉';else if(state.filterNoProof)msg='مفيش حسابات قديمة بدون إثبات 🎉';$('rows').innerHTML='<div class="empty">'+msg+'</div>';return}let html='';if(state.tab==='jobs')html=rows.map(jobRow).join('');if(state.tab==='pharmacies')html=rows.map(pharmacyRow).join('');if(state.tab==='pharmacists')html=rows.map(pharmacistRow).join('');if(state.tab==='sales')html=rows.map(saleRow).join('');$('rows').innerHTML=html;panelCount(rows.length)}
 function panelCount(n){const pt=$('panelTitle');if(!pt)return;let c=pt.querySelector('.panel-count');if(!c){c=document.createElement('span');c.className='panel-count';pt.appendChild(c)}c.textContent=n}
 function jobRow(x){return '<div class="row"><div class="row-main"><div><h4 class="title">'+esc(x.title)+'</h4><div class="meta"><span class="chip blue">'+esc(x.pharmacies?.name||'صيدلية')+'</span><span class="chip">'+g(x.governorate)+(x.city?' · '+esc(x.city):'')+'</span><span class="chip '+(x.is_active?'green':'red')+'">'+(x.is_active?'نشط':'متوقف')+'</span><span class="chip">👁 '+(x.view_count||0)+'</span><span class="chip">'+ago(x.created_at)+'</span></div></div><div class="actions"><button class="btn small '+(x.is_active?'danger':'ok')+'" onclick="toggleJob(event,\''+x.id+'\','+(!x.is_active)+')">'+(x.is_active?'إيقاف':'تشغيل')+'</button><button class="btn small" onclick="openItem(\'job\',\''+x.id+'\')">عرض</button><button class="btn small danger" onclick="deleteRow(event,\'jobs\',\''+x.id+'\')">حذف</button></div></div>'+(x.description?'<p class="desc">'+esc(x.description)+'</p>':'')+'</div>'}
 function pharmacyDetailPanel(x){
