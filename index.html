@@ -887,11 +887,11 @@ html,body{overflow-x:hidden}
 <div class="perm-modal" id="permModal" onclick="if(event.target===this)closePermModal()"><div class="perm-card">
   <div class="more-grip"></div>
   <h4>🔐 صلاحيات <span class="perm-who"></span></h4>
-  <p class="perm-help">اختار الحاجات اللي يقدر يعملها. هيدخل admin.careerk.net برقمه والباسورد بتاعه، ويشوف الأقسام دي بس.</p>
+  <p class="perm-help">علّم على المهام اللي هيمسكها. هيدخل admin.careerk.net بنفس رقمه والباسورد بتوع حسابه في CareerK، ويشوف الأقسام دي بس — مش هيشوف أي حاجة تانية في اللوحة.</p>
   <div class="perm-list" id="permList"></div>
   <label class="label" style="margin-top:10px;display:block">نبذة عن دوره (اختياري)</label>
   <input class="input" id="permNote" placeholder="مثال: مسؤول التوثيق">
-  <div class="perm-actions"><button class="btn" type="button" onclick="closePermModal()">إلغاء</button><button class="btn primary" type="button" onclick="saveHelperPerms(event)">حفظ الصلاحيات</button></div>
+  <div class="perm-actions"><button class="btn" type="button" onclick="closePermModal()">إلغاء</button><button class="btn" type="button" onclick="saveHelperPerms(event)">حفظ بس</button><button class="btn primary" type="button" onclick="saveHelperPerms(event,true)">حفظ وابعتله الرابط 📤</button></div>
 </div></div>
 <div class="more-sheet" id="moreSheet" onclick="if(event.target===this)closeMore()"><div class="more-card"><div class="more-grip"></div><h4>كل الأقسام</h4><div class="more-grid" id="moreGrid"></div></div></div>
 </div>
@@ -1299,7 +1299,7 @@ const FN_PERMS={verifyPharmacist:'verify',rejectVerification:'verify',askMorePro
   deleteAccount:'delete_accounts',deleteAccountAndBlock:'delete_accounts',toggleHelper:'__admin',editHelperNote:'__admin',notifyHelpers:'__admin',openHelperPerms:'__admin',
   issueOtp:'otp',issueOtpByPhone:'otp',approveReset:'resets',rejectReset:'resets',sendNotifByPhone:'notify',sendBroadcast:'notify',
   adminBlockPhone:'moderation',adminUnblockPhone:'moderation',adminUnblockExisting:'moderation',adminResetPassword:'moderation',changeMyAdminPassword:'__admin',
-  addContactNumber:'contacts',editTip:'tips',toggleTipHidden:'tips',resetTip:'tips',toggleContactActive:'contacts',editContactNumber:'contacts',jumpToPendingVerifications:'verify',jumpToNoProof:'verify'};
+  addContactNumber:'contacts',editTip:'tips',toggleTipHidden:'tips',resetTip:'tips',toggleContactActive:'contacts',editContactNumber:'contacts',jumpToPendingVerifications:'verify',jumpToNoProof:'verify',sendHelperInvite:'__admin',openHelperPerms:'__admin'};
 const DEL_PERMS={jobs:'jobs',pharmacy_sales:'sales',notifications:'notify',contact_numbers:'contacts',otp_codes:'otp',blocked_phones:'moderation',pharmacists:'delete_accounts',pharmacies:'delete_accounts'};
 function permForOnclick(oc){
   const m=/^\s*(?:event\.stopPropagation\(\);\s*)?([a-zA-Z]+)\(/.exec(oc||'');if(!m)return null;
@@ -1323,12 +1323,12 @@ function openHelperPerms(id){
   m.dataset.id=id;m.classList.add('show');
 }
 function closePermModal(){$('permModal').classList.remove('show')}
-async function saveHelperPerms(e){
+async function saveHelperPerms(e,send){
   const m=$('permModal'),id=m.dataset.id,btn=e.currentTarget,old=btn.textContent;
   const perms=[...m.querySelectorAll('#permList input:checked')].map(i=>i.value);
   btn.disabled=true;btn.textContent='جارِ...';
   try{const r=await sb.rpc('admin_set_helper',{p_pharmacist_id:id,p_is_helper:true,p_note:$('permNote').value.trim()||null,p_permissions:perms});if(r.error)throw r.error;
-    toast(perms.length?'✅ اتحفظت الصلاحيات ('+perms.length+')':'اتحفظ — من غير صلاحيات المساعد مش هيقدر يدخل اللوحة');closePermModal();await loadRows()}
+    toast(perms.length?'✅ اتحفظت الصلاحيات ('+perms.length+')':'اتحفظ — من غير صلاحيات المساعد مش هيقدر يدخل اللوحة');closePermModal();const x=(state.rows||[]).find(r=>r.id===id);if(send&&x){if(!perms.length){toast('اختار مهمة واحدة على الأقل قبل ما تبعتله','error')}else{window.open(helperInviteLink({...x,helper_permissions:perms,helper_note:$('permNote').value.trim()||x.helper_note}),'_blank')}}await loadRows()}
   catch(err){toast(friendly(err)+(/admin_set_helper|schema cache/.test(String(err&&err.message))?' - شغّل SQL v74':''),'error')}
   finally{btn.disabled=false;btn.textContent=old}
 }
@@ -1608,15 +1608,25 @@ function helperRow(x){
       </div>
       <div class="actions">
         <button class="btn small primary" onclick="openHelperPerms('${x.id}')">🔐 الصلاحيات</button>
+        <button class="btn small ok" onclick="sendHelperInvite('${x.id}')">📤 ابعتله الرابط</button>
         <a class="btn small" target="_blank" href="${waLink(x.whatsapp, null, x.full_name)}">💬 واتساب</a>
         <button class="btn small danger" onclick="toggleHelper(event,'${x.id}',false,'${esc(x.full_name)}')">❌ إزالة</button>
       </div>
     </div>
   </div>`;
 }
+function helperInviteMsg(x){
+  const tasks=(x.helper_permissions||[]).map(k=>{const p=PERMS.find(z=>z[0]===k);return p?`${p[1]} ${p[2]}: ${p[3]}`:''}).filter(Boolean);
+  const name=String(x.full_name||'').trim();
+  return `أهلاً د. ${name} 👋\n\nيسعدنا تنضم لفريق CareerK كمساعد${x.helper_note?' — '+x.helper_note:''} 🤝\n\n📋 المهام المكلّف بيها:\n${tasks.map(t=>'• '+t).join('\n')}\n\n🔐 ادخل لوحة المهام من هنا:\nhttps://admin.careerk.net\n\nسجّل دخول بنفس رقم الواتساب والباسورد بتوع حسابك على CareerK، وهتلاقي قدامك الأقسام الخاصة بمهامك بس.\n\nأي سؤال كلمني هنا. شكرًا ليك 🤍`;
+}
+function helperInviteLink(x){return waLink(x.whatsapp,helperInviteMsg(x),x.full_name)}
+function sendHelperInvite(id){const x=(state.rows||[]).find(r=>r.id===id);if(!x)return;if(!(x.helper_permissions||[]).length){toast('حدد مهامه الأول من «🔐 الصلاحيات»','error');return}window.open(helperInviteLink(x),'_blank')}
 async function toggleHelper(e,id,val,name){
   if (val){
-    const note = prompt(`اجعل ${name} مساعد للفريق.\n\nنبذة سريعة عن الدور/المهام (يظهر في تبويب المساعدين):`, '');
+    const x=(state.rows||[]).find(r=>r.id===id);
+    if (x && $('permModal')) { openHelperPerms(id); return; }
+    const note = prompt(`اجعل ${name} مساعد للفريق.\n\nنبذة سريعة عن الدور/المهام:`, '');
     if (note === null) return;
     await update(e.currentTarget,'pharmacists',id,{is_helper:true,helper_note:note.trim()||null},`تم إضافة ${name} كمساعد — حدد صلاحياته من تبويب «المساعدين»`);
   } else {
