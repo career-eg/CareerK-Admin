@@ -760,6 +760,19 @@ html,body{overflow-x:hidden}
 .ph-menu{position:absolute;z-index:30;top:calc(100% + 6px);inset-inline-end:0;min-width:210px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 34px rgba(30,26,36,.16);padding:6px;display:flex;flex-direction:column;gap:4px}
 .ph-menu .btn{width:100%;justify-content:flex-start;text-align:start}
 @media(max-width:820px){.ph-menu{inset-inline-end:auto;inset-inline-start:0}}
+
+.ov-acts{background:#fff;border:1px solid var(--line);border-radius:18px;padding:4px 0;gap:0!important}
+.ov-day{font:900 12px Tajawal,sans-serif;color:#a8a29e;padding:12px 14px 4px;position:sticky;top:0}
+.ov-act{display:flex;align-items:center;gap:10px;border:0!important;border-radius:0!important;padding:9px 14px!important;background:transparent!important;border-top:1px solid #f3efe8!important}
+.ov-day+.ov-act{border-top:0!important}
+.ov-act.click{cursor:pointer}
+.ov-act.click:hover,.ov-act.click:active{background:#faf7f2!important}
+.ov-act-ic{width:34px;height:34px;flex:0 0 34px;border-radius:11px;display:grid;place-items:center;font-size:16px}
+.ov-act-b{flex:1;min-width:0}
+.ov-act-t{font:800 13.5px Tajawal,sans-serif;color:#1c1917;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ov-act-s{font:600 12px Tajawal,sans-serif;color:#8a8070;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ov-act-time{flex:0 0 auto;font:700 11.5px Nunito,Tajawal,sans-serif;color:#a8a29e}
+.ov-act-go{flex:0 0 auto;font:900 18px Tajawal,sans-serif;color:#d6cfc4}
 </style>
 
 <link rel="manifest" href="./manifest.json?v=62">
@@ -1108,7 +1121,16 @@ function renderOverview(){
   if(state.ovErr){$('rows').innerHTML='<div class="empty">'+esc(state.ovErr)+'</div>';return}
   const cards=OV_CARDS.filter(c=>o[c[0]]!==undefined).map(c=>`<button type="button" class="ov-card ${c[0]==='pharmacists_pending'&&o[c[0]]>0||c[0]==='reports_open'&&o[c[0]]>0?'hot':''}" ${c[4]?`onclick="setTab('${c[4]}')"`:'disabled'}><span class="ov-ic">${c[1]}</span><b>${Number(o[c[0]]||0).toLocaleString('en')}</b><small>${c[2]}</small>${c[3](o)?`<em>${esc(c[3](o))}</em>`:''}</button>`).join('');
   const q=($('search')?.value||'').trim().toLowerCase();
-  const acts=(state.rows||[]).filter(x=>!q||JSON.stringify(x).toLowerCase().includes(q)).map(x=>{const href=ACT_LINK(x.link);return `<div class="ov-act"><div class="ov-act-t">${esc(x.title)}</div>${x.sub?`<div class="ov-act-s">${esc(x.sub)}</div>`:''}<div class="ov-act-f"><span>${ago(x.at)}</span>${href?`<a target="_blank" rel="noopener" href="${esc(href)}">افتح ↗</a>`:x.link==='reports'?`<a href="#" onclick="event.preventDefault();setTab('reports')">البلاغات ←</a>`:''}</div></div>`}).join('');
+  const KIND={pharmacist:['💊','#e8f3f1'],pharmacy:['🏥','#eef2ff'],job:['💼','#fff3e6'],sale:['🏪','#f5efe6'],post:['👥','#eaf4ff'],comment:['🗨️','#f3f0ff'],report:['🚩','#fde8e8']};
+  const dayOf=d=>{const t=new Date(d),n=new Date();const a=new Date(t.getFullYear(),t.getMonth(),t.getDate()),b=new Date(n.getFullYear(),n.getMonth(),n.getDate());const diff=Math.round((b-a)/864e5);return diff<=0?'النهارده':diff===1?'امبارح':diff<7?'الأسبوع ده':'أقدم'};
+  const subFix=v=>String(v||'').split(' · ').map(p=>govs[p]||RP_REASON[p]||p).join(' · ');
+  const titleFix=v=>String(v||'').replace(/^[^\p{L}]+/u,'').replace(/\((\w+)\)/,(m,t)=>'على '+(RP_TYPE[t]||t));
+  let lastDay='';
+  const acts=(state.rows||[]).filter(x=>!q||JSON.stringify(x).toLowerCase().includes(q)).map(x=>{
+    const href=ACT_LINK(x.link);const k=KIND[x.kind]||['•','#f3f3f3'];const day=dayOf(x.at);
+    const sep=day!==lastDay?`<div class="ov-day">${day}</div>`:'';lastDay=day;
+    const open=href?`onclick="window.open('${esc(href)}','_blank')"`:x.link==='reports'?`onclick="setTab('reports')"`:'';
+    return sep+`<div class="ov-act ${open?'click':''}" ${open}><span class="ov-act-ic" style="background:${k[1]}">${k[0]}</span><div class="ov-act-b"><div class="ov-act-t">${esc(titleFix(x.title))}</div>${x.sub?`<div class="ov-act-s">${esc(subFix(x.sub))}</div>`:''}</div><span class="ov-act-time">${ago(x.at)}</span>${open?'<span class="ov-act-go">‹</span>':''}</div>`}).join('');
   $('rows').innerHTML=`<div class="ov-grid">${cards}</div><h4 class="ov-h">⚡ آخر حاجات حصلت على المنصة</h4><div class="ov-acts">${acts||'<div class="empty">مفيش نشاط</div>'}</div>`;
   panelCount((state.rows||[]).length);
 }
