@@ -1289,9 +1289,11 @@ const PERMS=[
   ['moderation','🛡️','الحظر','حظر وفك حظر الأرقام وتغيير باسورد عضو'],
   ['delete_accounts','🗑️','حذف الحسابات','حذف الحسابات نهائيًا (وحذف + حظر)'],
   ['contacts','📞','أرقام التواصل','تعديل أرقام التواصل اللي على الموقع'],
-  ['tips','💡','معلومة اليوم','تعديل أو إخفاء معلومة اليوم اللي على الرئيسية']
+  ['tips','💡','معلومة اليوم','تعديل أو إخفاء معلومة اليوم اللي على الرئيسية'],
+  ['community','👥','المجتمع والتعليقات','يشوف كل البوستات والتعليقات، ويخفي أو يمسح المخالف'],
+  ['reports','🚩','البلاغات','يراجع البلاغات ويقفلها، ويشوف مين حظر مين']
 ];
-const TAB_PERMS={jobs:['jobs'],pharmacies:['verify','members'],pharmacists:['verify','members','delete_accounts'],sales:['sales'],helpers:[],moderation:['moderation'],otps:['otp'],resets:['resets'],notifications:['notify'],contacts:['contacts'],tips:['tips'],chats:[],comments:[],reports:[],swaps:[],relief:[],overview:[],community:[],blocks:[]};
+const TAB_PERMS={jobs:['jobs'],pharmacies:['verify','members'],pharmacists:['verify','members','delete_accounts'],sales:['sales'],helpers:[],moderation:['moderation'],otps:['otp'],resets:['resets'],notifications:['notify'],contacts:['contacts'],tips:['tips'],chats:[],comments:['community'],reports:['reports'],swaps:[],relief:[],overview:[],community:['community'],blocks:['reports']};
 function can(p){return !state.isHelper||(state.perms||[]).includes(p)}
 function canTab(t){if(!state.isHelper)return true;const need=TAB_PERMS[t];return !!need&&need.some(can)}
 const FN_PERMS={verifyPharmacist:'verify',rejectVerification:'verify',askMoreProof:'verify',sendRejectFromModal:'verify',remindUserToUploadProof:'verify',verifyPharmacy:'verify',
@@ -1299,10 +1301,11 @@ const FN_PERMS={verifyPharmacist:'verify',rejectVerification:'verify',askMorePro
   deleteAccount:'delete_accounts',deleteAccountAndBlock:'delete_accounts',toggleHelper:'__admin',editHelperNote:'__admin',notifyHelpers:'__admin',openHelperPerms:'__admin',
   issueOtp:'otp',issueOtpByPhone:'otp',approveReset:'resets',rejectReset:'resets',sendNotifByPhone:'notify',sendBroadcast:'notify',
   adminBlockPhone:'moderation',adminUnblockPhone:'moderation',adminUnblockExisting:'moderation',adminResetPassword:'moderation',changeMyAdminPassword:'__admin',
-  addContactNumber:'contacts',editTip:'tips',toggleTipHidden:'tips',resetTip:'tips',toggleContactActive:'contacts',editContactNumber:'contacts',jumpToPendingVerifications:'verify',jumpToNoProof:'verify',sendHelperInvite:'__admin',openHelperPerms:'__admin'};
+  addContactNumber:'contacts',editTip:'tips',toggleTipHidden:'tips',resetTip:'tips',toggleContactActive:'contacts',editContactNumber:'contacts',jumpToPendingVerifications:'verify',jumpToNoProof:'verify',cyAdminHide:'community',delCommunity:'community',toggleCommentHidden:'community',setReportStatus:'reports',cancelRelief:'__admin',toggleSwap:'__admin',sendHelperInvite:'__admin',openHelperPerms:'__admin'};
 const DEL_PERMS={jobs:'jobs',pharmacy_sales:'sales',notifications:'notify',contact_numbers:'contacts',otp_codes:'otp',blocked_phones:'moderation',pharmacists:'delete_accounts',pharmacies:'delete_accounts'};
 function permForOnclick(oc){
   const m=/^\s*(?:event\.stopPropagation\(\);\s*)?([a-zA-Z]+)\(/.exec(oc||'');if(!m)return null;
+  if(m[1]==='delExtra'){const t=/delExtra\(\s*'([a-z_]+)'/.exec(oc);return t?({listing_comments:'community',content_reports:'reports'}[t[1]]||'__admin'):'__admin'}
   if(m[1]==='deleteRow'){const t=/deleteRow\(\s*event\s*,\s*'([a-z_]+)'/.exec(oc);return t?(DEL_PERMS[t[1]]||'__admin'):'__admin'}
   return FN_PERMS[m[1]]||null;
 }
@@ -1332,7 +1335,7 @@ async function saveHelperPerms(e,send){
   catch(err){toast(friendly(err)+(/admin_set_helper|schema cache/.test(String(err&&err.message))?' - شغّل SQL v74':''),'error')}
   finally{btn.disabled=false;btn.textContent=old}
 }
-const ACT_L={update:'عدّل',delete:'حذف',insert:'بعت',admin_issue_reset_code:'بعت كود باسورد',admin_issue_reset_code_by_phone:'بعت كود باسورد لرقم',admin_approve_password_reset:'قبل طلب استعادة',admin_reject_password_reset:'رفض طلب استعادة',admin_block_phone:'حظر رقم',admin_unblock_phone:'فك حظر رقم',admin_reset_password_by_phone:'غيّر باسورد عضو',admin_delete_account:'حذف حساب',admin_delete_account_and_block:'حذف وحظر حساب'};
+const ACT_L={hide_post:'أخفى بوست',show_post:'أظهر بوست',update:'عدّل',delete:'حذف',insert:'بعت',admin_issue_reset_code:'بعت كود باسورد',admin_issue_reset_code_by_phone:'بعت كود باسورد لرقم',admin_approve_password_reset:'قبل طلب استعادة',admin_reject_password_reset:'رفض طلب استعادة',admin_block_phone:'حظر رقم',admin_unblock_phone:'فك حظر رقم',admin_reset_password_by_phone:'غيّر باسورد عضو',admin_delete_account:'حذف حساب',admin_delete_account_and_block:'حذف وحظر حساب'};
 const ACT_T={pharmacists:'صيدلي',pharmacies:'صيدلية',jobs:'وظيفة',pharmacy_sales:'إعلان بيع',notifications:'إشعار',contact_numbers:'رقم تواصل',otp_codes:'طلب كود'};
 async function loadHelperActivity(){
   const box=$('helperActivity');if(!box)return;
