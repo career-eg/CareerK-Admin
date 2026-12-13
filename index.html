@@ -688,6 +688,28 @@ body.is-helper .dash-title span{color:#7ee2a8}
 .dash-alert.zero small{opacity:.75}
 .dash-stats button{border:1px solid rgba(255,255,255,.1);transition:background .15s}
 .dash-stats button:hover{background:rgba(255,255,255,.14)}
+.more-group{grid-column:1/-1;font:900 12px Tajawal,sans-serif;color:#9a8f80;padding:6px 4px 0;text-align:start}
+.cy-bar{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 8px;margin:0 2px}
+.cy-bar::-webkit-scrollbar{display:none}
+.cy-bar button{flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;font:800 12.5px Tajawal,sans-serif;color:#062F30;cursor:pointer;white-space:nowrap}
+.cy-bar button i{font-style:normal;font-size:11px;background:var(--sand-2);border-radius:99px;padding:1px 7px;margin-inline-start:3px}
+.cy-bar button.on{background:#062F30;color:#fff;border-color:#062F30}.cy-bar button.on i{background:rgba(255,255,255,.18)}
+.cy-bar button.warn:not(.on){color:#a01e28;border-color:#e8a5a0}
+.cy-note{font:700 11.5px/1.6 Tajawal,sans-serif;color:#8a8070;margin:0 6px 10px}
+.cy-a{background:#fff;border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin:0 2px 10px;box-shadow:0 2px 8px rgba(30,26,36,.03)}
+.cy-a.is-hidden{background:#fffafa;border-color:#f0c4bf;border-inline-start:4px solid #d64545}
+.cy-a-flag{font:900 11.5px Tajawal,sans-serif;color:#a01e28;margin-bottom:6px}
+.cy-a-top{display:flex;align-items:center;gap:10px}
+.cy-a-av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--sea-soft);color:#062F30;font:900 16px Tajawal,sans-serif;flex:0 0 auto}
+.cy-a-av.plat{background:#062F30;color:#FF8A00}
+.cy-a-who{min-width:0}.cy-a-who b{display:block;font:900 14px Tajawal,sans-serif;color:#062F30}.cy-a-who b em{font-style:normal;font-size:12px}
+.cy-a-who small{display:block;font:700 11.5px Tajawal,sans-serif;color:#8a8070;margin-top:1px}
+.cy-a-body{display:flex;gap:10px;align-items:flex-start;margin:10px 0 8px}
+.cy-a-body p{margin:0;flex:1;min-width:0;font:600 13.5px/1.7 Tajawal,sans-serif;color:#2b2622;white-space:pre-wrap;word-break:break-word;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.cy-a-body img{width:72px;height:72px;border-radius:12px;object-fit:cover;flex:0 0 auto;cursor:zoom-in;background:var(--sand-2)}
+.cy-a-foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-top:1px dashed var(--line);padding-top:8px;font:800 12px Tajawal,sans-serif;color:#6b6257}
+.cy-a-acts{margin-inline-start:auto;display:flex;gap:6px}
+.btn.warn{background:#fff6ec;color:#9a5b00;border-color:#f3c77a}
 .side-group{font:900 11px Tajawal,sans-serif;color:#9a8f80;letter-spacing:.3px;padding:12px 12px 4px;text-transform:none}
 .side-group:first-child{padding-top:4px}
 .panel-count{display:inline-grid;place-items:center;min-width:26px;height:24px;padding:0 8px;margin-inline-start:8px;border-radius:99px;background:#eef4f3;color:#0d4a47;font:900 12px Nunito,Tajawal,sans-serif;vertical-align:middle}
@@ -931,7 +953,16 @@ html,body{overflow-x:hidden}
 const SUPABASE_URL='https://wcdbtxvyjtsqdhigzdgi.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_qspjh8HScIC9jjjyvnoGVA_06tT1jFl';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
-const tabs=[['overview','📊','نظرة عامة'],['jobs','💼','الوظائف'],['pharmacies','🏥','الصيدليات'],['pharmacists','💊','الصيادلة'],['sales','🏪','صيدليات للبيع'],['helpers','🤝','المساعدين'],['moderation','🛡️','الحظر والباسورد'],['otps','🔑','استعادة الباسورد'],['resets','🔄','طلبات استعادة'],['notifications','🔔','الإشعارات'],['contacts','📞','أرقام التواصل'],['tips','💡','معلومة اليوم'],['support','🎧','رسايل CareerK'],['chats','💬','المحادثات'],['community','👥','المجتمع'],['comments','🗨️','التعليقات'],['reports','🚩','البلاغات'],['swaps','🔄','تبادل الأدوية'],['relief','🚨','شيفت بديل'],['blocks','⛔','الحظر بين الأعضاء']];
+const tabs=[['overview','📊','نظرة عامة'],
+  ['jobs','💼','الوظائف'],['community','👥','المجتمع'],['comments','🗨️','التعليقات'],['tips','💡','معلومة اليوم'],['sales','🏪','صيدليات للبيع'],['relief','🚨','شيفت بديل'],['swaps','🔄','تبادل الأدوية'],
+  ['pharmacists','💊','الصيادلة'],['pharmacies','🏥','الصيدليات'],['helpers','🤝','المساعدين'],
+  ['reports','🚩','البلاغات'],['blocks','⛔','الحظر بين الأعضاء'],['moderation','🛡️','حظر الحسابات'],
+  ['resets','🔄','طلبات الباسورد'],['otps','🔑','أكواد الباسورد'],
+  ['support','🎧','رسايل CareerK'],['chats','💬','المحادثات'],['notifications','🔔','الإشعارات'],['contacts','📞','أرقام التواصل']];
+// Which group each tab sits in (sidebar + the mobile «المزيد» sheet show the group titles)
+const TAB_GROUP={overview:'🏠 الرئيسية',jobs:'📋 المحتوى',community:'📋 المحتوى',comments:'📋 المحتوى',tips:'📋 المحتوى',sales:'📋 المحتوى',relief:'📋 المحتوى',swaps:'📋 المحتوى',
+  pharmacists:'👥 الأعضاء',pharmacies:'👥 الأعضاء',helpers:'👥 الأعضاء',reports:'🛡️ الأمان',blocks:'🛡️ الأمان',moderation:'🛡️ الأمان',
+  resets:'🔑 الباسورد',otps:'🔑 الباسورد',support:'📣 التواصل',chats:'📣 التواصل',notifications:'📣 التواصل',contacts:'📣 التواصل'};
 const govs={cairo:'القاهرة',giza:'الجيزة',alex:'الإسكندرية',qalyubia:'القليوبية',sharqia:'الشرقية',dakahlia:'الدقهلية',beheira:'البحيرة',kafr:'كفر الشيخ',gharbia:'الغربية',menoufia:'المنوفية',damietta:'دمياط',portsaid:'بورسعيد',ismailia:'الإسماعيلية',suez:'السويس',nsinai:'شمال سيناء',ssinai:'جنوب سيناء',redsea:'البحر الأحمر',matrouh:'مطروح',faiyum:'الفيوم',benisuef:'بني سويف',minya:'المنيا',assiut:'أسيوط',sohag:'سوهاج',qena:'قنا',luxor:'الأقصر',aswan:'أسوان',newvalley:'الوادي الجديد'};
 const state={user:null,manager:null,tab:'overview',rows:[],loading:false,filterPending:false,filterNoProof:false};
 const $=id=>document.getElementById(id);
@@ -972,14 +1003,13 @@ function waLink(num, msg, name){
   return n?'https://wa.me/'+n+'?text='+encodeURIComponent(finalMsg):'#'
 }
 const NAV_MAIN=['overview','pharmacists','jobs','community'];
-const NAV_SHORT={support:'الدعم',overview:'الملخص',community:'المجتمع',blocks:'الحظر',tips:'المعلومة',pharmacists:'الصيادلة',jobs:'الوظائف',pharmacies:'الصيدليات',notifications:'الإشعارات',sales:'للبيع',helpers:'المساعدين',moderation:'الحظر',otps:'الأكواد',resets:'الطلبات',contacts:'الأرقام'};
+const NAV_SHORT={support:'الدعم',overview:'الملخص',community:'المجتمع',blocks:'الحظر',tips:'المعلومة',pharmacists:'الصيادلة',jobs:'الوظائف',pharmacies:'الصيدليات',notifications:'الإشعارات',sales:'للبيع',helpers:'المساعدين',moderation:'حظر حسابات',otps:'الأكواد',resets:'طلبات الباسورد',contacts:'الأرقام'};
 function tabBadge(k){const n=(state.badges||{})[k]||0;return n?'<i class="tab-badge">'+n+'</i>':''}
 function visibleTabs(){return tabs.filter(t=>canTab(t[0]))}
-const SIDE_GROUPS={overview:'🏠 الرئيسية',jobs:'📋 المحتوى',helpers:'🛡️ الأعضاء والأمان',notifications:'📣 التواصل',tips:'🧰 أدوات'};
-function renderTabs(){const html=visibleTabs().map(t=>(SIDE_GROUPS[t[0]]?'<div class="side-group">'+SIDE_GROUPS[t[0]]+'</div>':'')+'<button class="tab '+(state.tab===t[0]?'active':'')+'" onclick="setTab(\''+t[0]+'\')"><span>'+t[1]+'</span><b>'+t[2]+'</b>'+tabBadge(t[0])+'</button>').join('');$('sideTabs').innerHTML=html;
+function renderTabs(){let lastG='';const grp=k=>{const g2=TAB_GROUP[k]||'';if(g2&&g2!==lastG){lastG=g2;return true}return false};const html=visibleTabs().map(t=>(grp(t[0])?'<div class="side-group">'+TAB_GROUP[t[0]]+'</div>':'')+'<button class="tab '+(state.tab===t[0]?'active':'')+'" onclick="setTab(\''+t[0]+'\')"><span>'+t[1]+'</span><b>'+t[2]+'</b>'+tabBadge(t[0])+'</button>').join('');$('sideTabs').innerHTML=html;
   const inMain=NAV_MAIN.includes(state.tab);
   $('mobileTabs').innerHTML=NAV_MAIN.filter(canTab).map(k=>{const t=tabs.find(x=>x[0]===k);return '<button class="tab '+(state.tab===k?'active':'')+'" onclick="navTo(\''+k+'\')"><span>'+t[1]+'</span><b>'+NAV_SHORT[k]+'</b></button>'}).join('')+'<button class="tab '+(inMain?'':'active')+'" onclick="openMore()"><span>☰</span>'+(((state.badges||{}).otps||0)+((state.badges||{}).resets||0)?'<i class="tab-badge">'+(((state.badges||{}).otps||0)+((state.badges||{}).resets||0))+'</i>':'')+'<b>'+(inMain?'المزيد':esc(NAV_SHORT[state.tab]||'المزيد'))+'</b></button>';
-  const mg=$('moreGrid');if(mg)mg.innerHTML=visibleTabs().map(t=>'<button type="button" class="'+(state.tab===t[0]?'active':'')+'" onclick="navTo(\''+t[0]+'\')"><i>'+t[1]+'</i>'+t[2]+tabBadge(t[0])+'</button>').join('')}
+  let lastM='';const mg=$('moreGrid');if(mg)mg.innerHTML=visibleTabs().map(t=>{const g2=TAB_GROUP[t[0]]||'';const hd=g2&&g2!==lastM?(lastM=g2,'<div class="more-group">'+g2+'</div>'):'';return hd+'<button type="button" class="'+(state.tab===t[0]?'active':'')+'" onclick="navTo(\''+t[0]+'\')"><i>'+t[1]+'</i>'+t[2]+tabBadge(t[0])+'</button>'}).join('')}
 function openMore(){renderTabs();$('moreSheet').classList.add('show')}
 function closeMore(){$('moreSheet').classList.remove('show')}
 function navTo(t){closeMore();setTab(t);if(window.innerWidth<=820){const p=document.querySelector('.panel');if(p)p.scrollIntoView({behavior:'smooth',block:'start'})}}
@@ -1173,23 +1203,32 @@ function renderOverview(){
   $('rows').innerHTML=`<div class="ov-grid${more}">${cards}</div><button type="button" class="ov-toggle" onclick="state.ovMore=!state.ovMore;renderOverview()">${state.ovMore?'▴ أرقام أقل':'▾ كل الأرقام ('+OV_CARDS.length+')'}</button><button type="button" class="ov-toggle ov-act-toggle" onclick="state.actOpen=!state.actOpen;renderOverview()">⚡ اللي حصل آخر 7 أيام (${week.length}) ${state.actOpen?'▴':'▾'}</button>${state.actOpen?`<div class="ov-acts">${acts||'<div class="empty">مفيش نشاط الأسبوع ده</div>'}</div>`:''}`;
   panelCount(week.length);
 }
-const CY_K={question:'❓ سؤال',shortage:'💊 نواقص',diary:'📝 يوميات'};
+const CY_K={question:'❓ سؤال',shortage:'💊 نواقص',diary:'📝 يوميات',tip:'💡 معلومة اليوم',marketing:'📈 تسويق صيدليتك'};
+const CY_F=[['','الكل'],['hidden','🙈 المخفي'],['question','❓ أسئلة'],['shortage','💊 نواقص'],['diary','📝 يوميات'],['tip','💡 معلومة'],['marketing','📈 تسويق']];
 async function loadCommunityAdmin(){
   const r=await sb.rpc('community_feed',{p_kind:null,p_before:null,p_limit:50,p_id:null});
   state.cyErr=r.error?friendly(r.error):null;state.rows=r.data||[];renderRows();
 }
+function cySetFilter(k){state.cyF=k;renderCommunityAdmin()}
 function renderCommunityAdmin(){
+  const all=state.rows||[];const f=state.cyF||'';
   const q=($('search')?.value||'').trim().toLowerCase();
-  const rows=(state.rows||[]).filter(x=>!q||JSON.stringify(x).toLowerCase().includes(q));
-  const head=`<div class="helper-note"><b>👥 المجتمع:</b> كل بوستات الصيادلة (أسئلة، نواقص، يوميات). «إخفاء» بيخفي البوست عن الكل ماعدا صاحبه، و«مسح» بيشيله نهائيًا مع تعليقاته.<br>📊 <b>${(state.rows||[]).length}</b> بوست · مخفي: <b>${(state.rows||[]).filter(x=>x.is_hidden).length}</b></div>`;
-  if(state.cyErr){$('rows').innerHTML=head+'<div class="empty">'+esc(state.cyErr)+'</div>';return}
-  if(!rows.length){$('rows').innerHTML=head+'<div class="empty">لسه مفيش بوستات.</div>';return}
-  $('rows').innerHTML=head+rows.map(x=>`<div class="row"><div class="row-main"><div style="flex:1;min-width:0">
-    <h4 class="title">${esc(x.author?.name||'عضو')} ${x.author?.verified?'✅':''}</h4>
-    <div class="meta"><span class="chip blue">${CY_K[x.kind]||x.kind}</span><span class="chip ${x.is_hidden?'red':'green'}">${x.is_hidden?'مخفي':'ظاهر'}</span>${x.governorate?`<span class="chip">${g(x.governorate)}</span>`:''}<span class="chip">👍 ${x.likes||0}</span><span class="chip">🗨️ ${x.comments||0}</span>${(x.images||[]).length?`<span class="chip">📷 ${(x.images||[]).length}</span>`:''}${x.kind==='question'&&x.is_solved?'<span class="chip green">✔️ اتحلت</span>':''}<span class="chip">${ago(x.created_at)}</span></div>
-    <p class="desc" style="margin:6px 0 0;white-space:pre-wrap;max-height:9em;overflow:hidden">${esc(x.body)}</p>
-    <div class="actions" style="margin-top:8px"><a class="btn small" target="_blank" href="https://careerk.net/#post-${esc(x.id)}">افتح</a><button class="btn small" onclick="cyAdminHide('${x.id}',${!x.is_hidden})">${x.is_hidden?'👁 إظهار':'🙈 إخفاء'}</button><button class="btn danger small" onclick="delCommunity('${x.id}')">🗑 مسح</button></div>
-  </div></div></div>`).join('');
+  const cnt=k=>k===''?all.length:k==='hidden'?all.filter(x=>x.is_hidden).length:all.filter(x=>x.kind===k).length;
+  const rows=all.filter(x=>(!f||(f==='hidden'?x.is_hidden:x.kind===f))&&(!q||JSON.stringify(x).toLowerCase().includes(q)));
+  const bar=`<div class="cy-bar">${CY_F.filter(([k])=>k===''||cnt(k)).map(([k,t])=>`<button type="button" class="${f===k?'on':''} ${k==='hidden'?'warn':''}" onclick="cySetFilter('${k}')">${t} <i>${cnt(k)}</i></button>`).join('')}</div>
+    <div class="cy-note">«إخفاء» بيشيل البوست من المجتمع عند كل الأعضاء، وتقدر ترجّعه في أي وقت. «مسح» بيشيله نهائيًا مع تعليقاته. آخر 50 بوست.</div>`;
+  if(state.cyErr){$('rows').innerHTML=bar+'<div class="empty">'+esc(state.cyErr)+'</div>';return}
+  if(!rows.length){$('rows').innerHTML=bar+'<div class="empty">مفيش بوستات هنا.</div>';panelCount(0);return}
+  $('rows').innerHTML=bar+rows.map(x=>{const a=x.author||{};const img=(x.images||[])[0];const plat=a.role==='platform';
+    return `<div class="cy-a ${x.is_hidden?'is-hidden':''}">
+    ${x.is_hidden?'<div class="cy-a-flag">🙈 مخفي عن الأعضاء</div>':''}
+    <div class="cy-a-top"><span class="cy-a-av ${plat?'plat':''}">${plat?'K':esc(String(a.name||'؟').trim().charAt(0))}</span>
+      <div class="cy-a-who"><b>${esc(a.name||'عضو')}${a.verified||plat?' <em>✅</em>':''}</b><small>${CY_K[x.kind]||esc(x.kind)} · ${ago(x.created_at)}${x.governorate?' · 📍 '+g(x.governorate):''}${x.kind==='question'&&x.is_solved?' · ✔️ اتحلت':''}</small></div></div>
+    <div class="cy-a-body">${img?`<img src="${esc(img)}" alt="" loading="lazy" onclick="window.open(this.src,'_blank')">`:''}<p>${esc(x.body)}</p></div>
+    <div class="cy-a-foot"><span>👍 ${x.likes||0}</span><span>💬 ${x.comments||0}</span>${(x.images||[]).length>1?`<span>📷 ${(x.images||[]).length}</span>`:''}
+      <div class="cy-a-acts"><a class="btn small" target="_blank" href="https://careerk.net/#post-${esc(x.id)}">↗ افتح</a><button class="btn small ${x.is_hidden?'':'warn'}" onclick="cyAdminHide('${x.id}',${!x.is_hidden})">${x.is_hidden?'👁 إظهار':'🙈 إخفاء'}</button><button class="btn danger small" onclick="delCommunity('${x.id}')">🗑 مسح</button></div></div>
+  </div>`}).join('');
+  panelCount(rows.length);
 }
 async function cyAdminHide(id,hide){const r=await sb.rpc('community_admin_hide',{p_post:id,p_hidden:hide});if(r.error||!r.data?.ok){toast(r.error?friendly(r.error):'حصلت مشكلة','error');return}toast(hide?'اتخفى':'رجع يظهر');loadCommunityAdmin()}
 async function delCommunity(id){if(!confirm('تمسح البوست ده نهائيًا مع تعليقاته؟'))return;const r=await sb.from('community_posts').delete().eq('id',id);if(r.error){toast(friendly(r.error),'error');return}try{await sb.from('listing_comments').delete().eq('target_type','post').eq('target_id',id)}catch(e){}toast('اتمسح');loadCommunityAdmin()}
@@ -2256,7 +2295,7 @@ init();
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js?v=64').catch(() => {});
+    navigator.serviceWorker.register('./sw.js?v=81').catch(() => {});
   });
 }
 
