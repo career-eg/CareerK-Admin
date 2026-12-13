@@ -688,7 +688,19 @@ body.is-helper .dash-title span{color:#7ee2a8}
 .dash-alert.zero small{opacity:.75}
 .dash-stats button{border:1px solid rgba(255,255,255,.1);transition:background .15s}
 .dash-stats button:hover{background:rgba(255,255,255,.14)}
-.more-group{grid-column:1/-1;font:900 12px Tajawal,sans-serif;color:#9a8f80;padding:6px 4px 0;text-align:start}
+/* «المزيد» sheet: one tidy list per group (no lonely tiles) */
+#moreGrid.more-grid{display:block}
+.more-sec{margin-bottom:12px}
+.more-group{font:900 12px Tajawal,sans-serif;color:#9a8f80;padding:4px 6px 6px;text-align:start}
+.more-list{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden}
+#moreGrid .more-list button{display:flex;flex-direction:row;align-items:center;gap:12px;width:100%;min-height:0;padding:10px 14px;border:0;border-radius:0;border-bottom:1px solid var(--line);background:#fff;font:800 14.5px Tajawal,sans-serif;color:#062F30;text-align:start;justify-content:flex-start}
+#moreGrid .more-list button:last-child{border-bottom:0}
+#moreGrid .more-list button i{width:36px;height:36px;border-radius:11px;font-size:18px;flex:0 0 auto}
+#moreGrid .more-list button b{flex:1;font:inherit}
+#moreGrid .more-list button .more-go{color:#b5ab9c;font-size:20px;line-height:1}
+#moreGrid .more-list button i.tab-badge{position:static;width:auto;height:20px;min-width:20px;border-radius:99px;display:inline-block;background:#c23b22;font:900 11px/20px Nunito,Tajawal,sans-serif;color:#fff;text-align:center;padding:0 6px}
+#moreGrid .more-list button.active{background:#062F30;color:#fff}
+#moreGrid .more-list button.active i:not(.tab-badge){background:rgba(255,255,255,.14)}
 .cy-bar{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 8px;margin:0 2px}
 .cy-bar::-webkit-scrollbar{display:none}
 .cy-bar button{flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;font:800 12.5px Tajawal,sans-serif;color:#062F30;cursor:pointer;white-space:nowrap}
@@ -1009,7 +1021,8 @@ function visibleTabs(){return tabs.filter(t=>canTab(t[0]))}
 function renderTabs(){let lastG='';const grp=k=>{const g2=TAB_GROUP[k]||'';if(g2&&g2!==lastG){lastG=g2;return true}return false};const html=visibleTabs().map(t=>(grp(t[0])?'<div class="side-group">'+TAB_GROUP[t[0]]+'</div>':'')+'<button class="tab '+(state.tab===t[0]?'active':'')+'" onclick="setTab(\''+t[0]+'\')"><span>'+t[1]+'</span><b>'+t[2]+'</b>'+tabBadge(t[0])+'</button>').join('');$('sideTabs').innerHTML=html;
   const inMain=NAV_MAIN.includes(state.tab);
   $('mobileTabs').innerHTML=NAV_MAIN.filter(canTab).map(k=>{const t=tabs.find(x=>x[0]===k);return '<button class="tab '+(state.tab===k?'active':'')+'" onclick="navTo(\''+k+'\')"><span>'+t[1]+'</span><b>'+NAV_SHORT[k]+'</b></button>'}).join('')+'<button class="tab '+(inMain?'':'active')+'" onclick="openMore()"><span>☰</span>'+(((state.badges||{}).otps||0)+((state.badges||{}).resets||0)?'<i class="tab-badge">'+(((state.badges||{}).otps||0)+((state.badges||{}).resets||0))+'</i>':'')+'<b>'+(inMain?'المزيد':esc(NAV_SHORT[state.tab]||'المزيد'))+'</b></button>';
-  let lastM='';const mg=$('moreGrid');if(mg)mg.innerHTML=visibleTabs().map(t=>{const g2=TAB_GROUP[t[0]]||'';const hd=g2&&g2!==lastM?(lastM=g2,'<div class="more-group">'+g2+'</div>'):'';return hd+'<button type="button" class="'+(state.tab===t[0]?'active':'')+'" onclick="navTo(\''+t[0]+'\')"><i>'+t[1]+'</i>'+t[2]+tabBadge(t[0])+'</button>'}).join('')}
+  const mg=$('moreGrid');if(mg){const secs=[];visibleTabs().forEach(t=>{const g2=TAB_GROUP[t[0]]||'';let sec=secs[secs.length-1];if(!sec||sec.g!==g2){sec={g:g2,items:[]};secs.push(sec)}sec.items.push(t)});
+    mg.innerHTML=secs.map(sec=>'<div class="more-sec">'+(sec.g?'<div class="more-group">'+sec.g+'</div>':'')+'<div class="more-list">'+sec.items.map(t=>'<button type="button" class="'+(state.tab===t[0]?'active':'')+'" onclick="navTo(\''+t[0]+'\')"><i>'+t[1]+'</i><b>'+t[2]+'</b>'+tabBadge(t[0])+'<span class="more-go">‹</span></button>').join('')+'</div></div>').join('')}}
 function openMore(){renderTabs();$('moreSheet').classList.add('show')}
 function closeMore(){$('moreSheet').classList.remove('show')}
 function navTo(t){closeMore();setTab(t);if(window.innerWidth<=820){const p=document.querySelector('.panel');if(p)p.scrollIntoView({behavior:'smooth',block:'start'})}}
@@ -2295,7 +2308,7 @@ init();
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js?v=81').catch(() => {});
+    navigator.serviceWorker.register('./sw.js?v=82').catch(() => {});
   });
 }
 

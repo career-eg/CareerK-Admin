@@ -1,4 +1,4 @@
-const CAREERK_ADMIN_CACHE = 'careerk-admin-pwa-v81';
+const CAREERK_ADMIN_CACHE = 'careerk-admin-pwa-v82';
 
 const ADMIN_ASSETS = [
   './',
