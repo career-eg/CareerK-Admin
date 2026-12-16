@@ -965,6 +965,8 @@ html,body{overflow-x:hidden}
 const SUPABASE_URL='https://wcdbtxvyjtsqdhigzdgi.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_qspjh8HScIC9jjjyvnoGVA_06tT1jFl';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+// 🔒 v101: member tables no longer expose private columns; the admin reads them through admin_* RPCs that return a JSON array.
+async function ckRows(p,limit,old){const r=await p;if(r.error){if(old&&(r.error.code==='PGRST202'||/could not find the function|schema cache/i.test(r.error.message||'')))return old();return{data:null,error:r.error}}return{data:(Array.isArray(r.data)?r.data:[]).slice(0,limit||400),error:null}}
 const tabs=[['overview','📊','نظرة عامة'],
   ['jobs','💼','الوظائف'],['community','👥','المجتمع'],['comments','🗨️','التعليقات'],['tips','💡','معلومة اليوم'],['sales','🏪','صيدليات للبيع'],['relief','🚨','شيفت بديل'],['swaps','🔄','تبادل الأدوية'],
   ['pharmacists','💊','الصيادلة'],['pharmacies','🏥','الصيدليات'],['helpers','🤝','المساعدين'],
@@ -1470,10 +1472,10 @@ async function loadRows(){state.loading=true;$('rows').innerHTML='<div class="lo
   // flag we still surface via `cv_visible` and a boolean check `cv_updated_at`.
   const pharmCols = 'id,user_id,full_name,whatsapp,city,governorate,years_experience,license_number,bio,avatar_url,is_verified,verification_status,verification_card_url,looking_for_work,available_manager_registration,available_owner_registration,available_for_training,available_shifts,cv_link,cv_visible,cv_updated_at,is_helper,helper_note,helper_permissions,created_at,updated_at';
   if(state.tab==='jobs')r=await sb.from('jobs').select('*,pharmacies(name,whatsapp)').order('created_at',{ascending:false}).limit(400);
-  if(state.tab==='pharmacies')r=await sb.from('pharmacies').select('*').order('created_at',{ascending:false}).limit(400);
-  if(state.tab==='pharmacists')r=await sb.from('pharmacists').select(pharmCols).order('created_at',{ascending:false}).limit(400);
+  if(state.tab==='pharmacies')r=await ckRows(sb.rpc('admin_pharmacies'),400,()=>sb.from('pharmacies').select('*').order('created_at',{ascending:false}).limit(400));
+  if(state.tab==='pharmacists')r=await ckRows(sb.rpc('admin_pharmacists',{p_helpers_only:false}),400,()=>sb.from('pharmacists').select(pharmCols).order('created_at',{ascending:false}).limit(400));
   if(state.tab==='sales')r=await sb.from('pharmacy_sales').select('*,pharmacies(name,whatsapp)').order('created_at',{ascending:false}).limit(400);
-  if(state.tab==='helpers')r=await sb.from('pharmacists').select(pharmCols).eq('is_helper',true).order('created_at',{ascending:false}).limit(200);
+  if(state.tab==='helpers')r=await ckRows(sb.rpc('admin_pharmacists',{p_helpers_only:true}),200,()=>sb.from('pharmacists').select(pharmCols).eq('is_helper',true).order('created_at',{ascending:false}).limit(200));
   if((state.tab==='pharmacists'||state.tab==='helpers')&&r?.error&&/helper_permissions/.test(r.error.message||'')){const cols=pharmCols.replace(',helper_permissions','');r=state.tab==='helpers'?await sb.from('pharmacists').select(cols).eq('is_helper',true).order('created_at',{ascending:false}).limit(200):await sb.from('pharmacists').select(cols).order('created_at',{ascending:false}).limit(400)}
   if(state.tab==='moderation')r=await sb.from('blocked_phones').select('*').order('created_at',{ascending:false}).limit(300);
   if(state.tab==='otps')r=await sb.from('otp_codes').select('*').order('created_at',{ascending:false}).limit(100);
@@ -1759,8 +1761,7 @@ async function notifyHelpers(e){
   const btn = e.currentTarget, old = btn.textContent;
   btn.disabled = true; btn.textContent = 'جارِ...';
   try {
-    let q = sb.from('pharmacists').select('user_id,helper_note,full_name').eq('is_helper', true);
-    const r = await q;
+    const r = await ckRows(sb.rpc('admin_pharmacists', { p_helpers_only: true }), 200, () => sb.from('pharmacists').select('user_id,helper_note,full_name').eq('is_helper', true));
     if (r.error) throw r.error;
     let helpers = (r.data || []).filter(x => x.user_id);
     if (roleFilter){
@@ -2158,10 +2159,10 @@ async function sendNotifByPhone(e){
   if(!phone||!title||!body){toast('اكتب الرقم والعنوان والنص','error');return}
   const btn=e.currentTarget,old=btn.textContent;btn.disabled=true;btn.textContent='جارِ...';
   try{
-    const p=await sb.from('pharmacists').select('user_id').eq('whatsapp',normalizeWa(phone)).maybeSingle();
-    if(p.error)throw p.error;
-    if(!p.data?.user_id)throw new Error('مفيش حساب بالرقم ده');
-    await notifyUser(p.data.user_id,title,body);
+    let uid;const p=await sb.rpc('admin_user_by_phone',{p_whatsapp:normalizeWa(phone)});
+    if(p.error&&(p.error.code==='PGRST202'||/could not find the function|schema cache/i.test(p.error.message||''))){const o=await sb.from('pharmacists').select('user_id').eq('whatsapp',normalizeWa(phone)).maybeSingle();if(o.error)throw o.error;uid=o.data?.user_id}else{if(p.error)throw p.error;uid=p.data}
+    if(!uid)throw new Error('مفيش حساب بالرقم ده');
+    await notifyUser(uid,title,body);
     toast('تم إرسال الإشعار');
     $('notifPhone').value='';$('notifTitle').value='';$('notifBody').value='';
     await loadRows();
@@ -2308,7 +2309,7 @@ init();
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js?v=82').catch(() => {});
+    navigator.serviceWorker.register('./sw.js?v=83').catch(() => {});
   });
 }
 
